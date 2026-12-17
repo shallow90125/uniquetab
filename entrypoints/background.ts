@@ -1,6 +1,7 @@
 import { createSerialQueue } from '@/lib/async/createSerialQueue'
 import { registerTabListeners } from '@/lib/background/registerTabListeners'
 import { createPinnedTabCache } from '@/lib/pinned/createPinnedTabCache'
+import { closeOldDuplicatesItem } from '@/lib/settings/closeOldDuplicatesItem'
 import { enabledItem } from '@/lib/settings/enabledItem'
 import { createProcessingTabs } from '@/lib/tab/createProcessingTabs'
 
@@ -19,6 +20,7 @@ export default defineBackground(() => {
     {
       cache,
       enqueueStats,
+      isCloseOldDuplicatesEnabled: () => closeOldDuplicatesItem.getValue(),
       isEnabled: () => enabledItem.getValue(),
       now: () => new Date(),
       processingTabs,

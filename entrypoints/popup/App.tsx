@@ -1,6 +1,7 @@
 import './App.css'
 import { createSignal, onCleanup, onMount } from 'solid-js'
 
+import { closeOldDuplicatesItem } from '@/lib/settings/closeOldDuplicatesItem'
 import { enabledItem } from '@/lib/settings/enabledItem'
 import { resetStatistics } from '@/lib/settings/resetStatistics'
 import { statisticsItem } from '@/lib/settings/statisticsItem'
@@ -10,18 +11,24 @@ import { formatRelativeTime } from '@/lib/time/formatRelativeTime'
 
 function App() {
   const [enabled, setEnabled] = createSignal(true)
+  const [closeOldDuplicates, setCloseOldDuplicates] = createSignal(false)
   const [statistics, setStatistics] = createSignal<Statistics>(DEFAULT_STATISTICS)
 
   // watch 登録と onCleanup は await 前に同期的に行い reactive owner を保つ
   const unwatchEnabled = enabledItem.watch((value) => setEnabled(value))
+  const unwatchCloseOldDuplicates = closeOldDuplicatesItem.watch((value) =>
+    setCloseOldDuplicates(value)
+  )
   const unwatchStatistics = statisticsItem.watch((value) => setStatistics(value))
   onCleanup(() => {
     unwatchEnabled()
+    unwatchCloseOldDuplicates()
     unwatchStatistics()
   })
 
   onMount(async () => {
     setEnabled(await enabledItem.getValue())
+    setCloseOldDuplicates(await closeOldDuplicatesItem.getValue())
     setStatistics(await statisticsItem.getValue())
   })
 
@@ -32,6 +39,16 @@ function App() {
     } catch {
       // 失敗時は実値で signal を戻す（checkbox は signal にバインドされ再描画される）
       setEnabled(await enabledItem.getValue())
+      alert('設定の更新に失敗しました')
+    }
+  }
+
+  const handleCloseOldDuplicatesToggle = async (next: boolean) => {
+    setCloseOldDuplicates(next)
+    try {
+      await closeOldDuplicatesItem.setValue(next)
+    } catch {
+      setCloseOldDuplicates(await closeOldDuplicatesItem.getValue())
       alert('設定の更新に失敗しました')
     }
   }
@@ -78,6 +95,24 @@ function App() {
               type='checkbox'
               checked={enabled()}
               onChange={(event) => void handleToggle(event.currentTarget.checked)}
+            />
+            <span class='slider' />
+          </label>
+        </div>
+
+        <div class='setting-item' classList={{ disabled: !enabled() }}>
+          <div class='setting-info'>
+            <h2>古い重複タブを閉じる</h2>
+            <p class='description'>
+              同じページ (クエリと # を除く) のタブが開かれたら古い方を閉じます
+            </p>
+          </div>
+          <label class='toggle-switch'>
+            <input
+              type='checkbox'
+              checked={closeOldDuplicates()}
+              disabled={!enabled()}
+              onChange={(event) => void handleCloseOldDuplicatesToggle(event.currentTarget.checked)}
             />
             <span class='slider' />
           </label>

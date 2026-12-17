@@ -82,6 +82,7 @@ if (import.meta.vitest) {
   const makeDeps = (overrides: Partial<ProcessTabUrlDeps>): ProcessTabUrlDeps => ({
     cache: createPinnedTabCache(),
     enqueueStats: createSerialQueue(),
+    isCloseOldDuplicatesEnabled: () => Promise.resolve(false),
     isEnabled: () => Promise.resolve(true),
     now: () => NOW,
     processingTabs: createProcessingTabs(),
@@ -196,6 +197,32 @@ if (import.meta.vitest) {
 
       expect(removeSpy).not.toHaveBeenCalled()
       expect(await mergedTabs()).toBe(0)
+    })
+
+    it('onUpdated: 既存タブの遷移で同じパスになった古いタブを閉じる', async () => {
+      const oldTab = await fakeBrowser.tabs.create({ url: 'https://example.com/path?a=1' })
+      const movingTab = await fakeBrowser.tabs.create({ url: 'https://example.com/other' })
+      const movingTabId = movingTab.id ?? -1
+      const removeSpy = vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
+      const deps = makeDeps({ isCloseOldDuplicatesEnabled: () => Promise.resolve(true) })
+      const { listeners, target } = setupTarget()
+      registerTabListeners(target, deps)
+      await deps.cache.whenReady()
+
+      listeners.updated[0]?.(
+        movingTabId,
+        { url: 'https://example.com/path#section' },
+        {
+          id: movingTabId,
+          pinned: false,
+          url: 'https://example.com/path#section',
+          windowId: movingTab.windowId,
+        }
+      )
+      await flush()
+
+      expect(removeSpy).toHaveBeenCalledWith(oldTab.id)
+      expect(removeSpy).not.toHaveBeenCalledWith(movingTabId)
     })
   })
 }
