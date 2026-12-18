@@ -20,21 +20,21 @@ if (import.meta.vitest) {
   })
 
   describe('shouldProcessOnCreate', () => {
-    it('ピン留めタブは処理しない', () => {
+    it('skips pinned tabs', () => {
       expect(shouldProcessOnCreate(makeTab({ pinned: true, url: 'https://example.com' }))).toBe(
         false
       )
     })
 
-    it('URL 未設定なら処理しない', () => {
+    it('skips when the URL is unset', () => {
       expect(shouldProcessOnCreate(makeTab({ url: undefined }))).toBe(false)
     })
 
-    it.each(['chrome://newtab/', 'about:blank'])('未確定 URL なら処理しない: %s', (url) => {
+    it.each(['chrome://newtab/', 'about:blank'])('skips an unsettled URL: %s', (url) => {
       expect(shouldProcessOnCreate(makeTab({ url }))).toBe(false)
     })
 
-    it('通常タブ + 確定 URL なら処理する', () => {
+    it('processes an unpinned tab with a settled URL', () => {
       expect(shouldProcessOnCreate(makeTab({ url: 'https://example.com' }))).toBe(true)
     })
   })

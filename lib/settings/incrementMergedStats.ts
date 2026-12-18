@@ -11,7 +11,7 @@ export async function incrementMergedStats(now: Date): Promise<void> {
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest
   describe('incrementMergedStats', () => {
-    it('初回は mergedTabs を 1 にし lastMergeTime を記録する', async () => {
+    it('sets mergedTabs to 1 and records lastMergeTime on the first merge', async () => {
       const now = new Date('2026-06-05T12:00:00.000Z')
       await incrementMergedStats(now)
       expect(await statisticsItem.getValue()).toEqual({
@@ -20,7 +20,7 @@ if (import.meta.vitest) {
       })
     })
 
-    it('既存値に加算する', async () => {
+    it('adds to the existing value', async () => {
       await statisticsItem.setValue({ lastMergeTime: null, mergedTabs: 3 })
       await incrementMergedStats(new Date('2026-06-05T12:00:00.000Z'))
       expect((await statisticsItem.getValue()).mergedTabs).toBe(4)

@@ -7,7 +7,7 @@ export function delay(ms: number): Promise<void> {
 if (import.meta.vitest) {
   const { describe, expect, it, vi } = import.meta.vitest
   describe('delay', () => {
-    it('指定時間後に解決する', async () => {
+    it('resolves after the given time', async () => {
       vi.useFakeTimers()
       let resolved = false
       const promise = delay(100).then(() => {

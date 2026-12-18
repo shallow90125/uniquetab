@@ -95,7 +95,7 @@ if (import.meta.vitest) {
       vi.restoreAllMocks()
     })
 
-    it('有効時: 同一 URL のピン留めタブがあれば削除して統計+1', async () => {
+    it('enabled: removes the tab and increments statistics when a pinned tab has the same URL', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = mockRemove()
       const deps = makeDeps({})
@@ -108,7 +108,7 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(1)
     })
 
-    it('無効時: no-op（統計も増えない）', async () => {
+    it('disabled: no-op (statistics unchanged)', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = mockRemove()
       const deps = makeDeps({ isEnabled: () => Promise.resolve(false) })
@@ -120,7 +120,7 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(0)
     })
 
-    it('自タブは除外される（自分自身とは統合しない）', async () => {
+    it('excludes the tab itself (never merges with itself)', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = mockRemove()
       const deps = makeDeps({})
@@ -132,7 +132,7 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(0)
     })
 
-    it('内部 URL は検索前に除外され何もしない', async () => {
+    it('excludes an internal URL before lookup and does nothing', async () => {
       const removeSpy = mockRemove()
       const deps = makeDeps({})
       const whenReadySpy = vi.spyOn(deps.cache, 'whenReady')
@@ -143,7 +143,7 @@ if (import.meta.vitest) {
       expect(removeSpy).not.toHaveBeenCalled()
     })
 
-    it('処理中のタブは二重処理しない', async () => {
+    it('does not process a tab already in progress', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = mockRemove()
       const deps = makeDeps({})
@@ -156,7 +156,7 @@ if (import.meta.vitest) {
       expect(removeSpy).not.toHaveBeenCalled()
     })
 
-    it('統合に失敗した場合は統計を増やさない', async () => {
+    it('does not increment statistics when merging fails', async () => {
       const pinned = await createPinned('https://example.com/')
       vi.spyOn(fakeBrowser.tabs, 'remove').mockRejectedValue(new Error('permission denied'))
       const deps = makeDeps({})
@@ -167,7 +167,7 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(0)
     })
 
-    it('統計 lost update 防止: 2 件並行でも mergedTabs===2', async () => {
+    it('prevents lost statistics updates: mergedTabs===2 for two concurrent merges', async () => {
       const a = await createPinned('https://a.com/')
       const b = await createPinned('https://b.com/')
       mockRemove()
@@ -182,13 +182,13 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(2)
     })
 
-    describe('古い重複タブを閉じる機能', () => {
+    describe('closing old duplicate tabs', () => {
       const createTab = async (url: string): Promise<{ id: number; windowId: number }> => {
         const tab = await fakeBrowser.tabs.create({ url })
         return { id: tab.id ?? -1, windowId: tab.windowId ?? -1 }
       }
 
-      it('オン: パスが同じ古いタブを閉じて統計を加算する', async () => {
+      it('on: closes old tabs with the same path and increments statistics', async () => {
         const oldTab = await createTab('https://example.com/path?a=1')
         const newTab = await createTab('https://example.com/path?b=2')
         const removeSpy = mockRemove()
@@ -202,7 +202,7 @@ if (import.meta.vitest) {
         expect(await mergedTabs()).toBe(1)
       })
 
-      it('オフ: 古いタブを閉じない', async () => {
+      it('off: does not close old tabs', async () => {
         await createTab('https://example.com/path?a=1')
         const newTab = await createTab('https://example.com/path?b=2')
         const removeSpy = mockRemove()
@@ -215,7 +215,7 @@ if (import.meta.vitest) {
         expect(await mergedTabs()).toBe(0)
       })
 
-      it('拡張機能が無効なら閉じない', async () => {
+      it('does not close when the extension is disabled', async () => {
         await createTab('https://example.com/path?a=1')
         const newTab = await createTab('https://example.com/path?b=2')
         const removeSpy = mockRemove()
@@ -230,7 +230,7 @@ if (import.meta.vitest) {
         expect(removeSpy).not.toHaveBeenCalled()
       })
 
-      it('ピン留めタブと一致した場合はピン留めへの統合を優先し古いタブは閉じない', async () => {
+      it('prefers merging into a matching pinned tab and does not close old tabs', async () => {
         const pinned = await createPinned('https://example.com/path')
         const oldTab = await createTab('https://example.com/path')
         const newTab = await createTab('https://example.com/path')

@@ -23,25 +23,25 @@ export function createProcessingTabs(): ProcessingTabs {
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest
   describe('createProcessingTabs', () => {
-    it('初回 tryAcquire は true', () => {
+    it('returns true on the first tryAcquire', () => {
       const p = createProcessingTabs()
       expect(p.tryAcquire(1)).toBe(true)
     })
 
-    it('処理中の tabId の再取得は false', () => {
+    it('returns false when acquiring a tabId already in progress', () => {
       const p = createProcessingTabs()
       p.tryAcquire(1)
       expect(p.tryAcquire(1)).toBe(false)
     })
 
-    it('release 後は再取得できる', () => {
+    it('can acquire again after release', () => {
       const p = createProcessingTabs()
       p.tryAcquire(1)
       p.release(1)
       expect(p.tryAcquire(1)).toBe(true)
     })
 
-    it('別 tabId は独立して取得できる', () => {
+    it('acquires different tabIds independently', () => {
       const p = createProcessingTabs()
       p.tryAcquire(1)
       expect(p.tryAcquire(2)).toBe(true)

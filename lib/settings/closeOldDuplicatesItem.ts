@@ -7,11 +7,11 @@ export const closeOldDuplicatesItem = storage.defineItem<boolean>('sync:closeOld
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest
   describe('closeOldDuplicatesItem', () => {
-    it('未設定時は fallback の false を返す', async () => {
+    it('returns the fallback false when unset', async () => {
       expect(await closeOldDuplicatesItem.getValue()).toBe(false)
     })
 
-    it('値を往復できる', async () => {
+    it('round-trips a value', async () => {
       await closeOldDuplicatesItem.setValue(true)
       expect(await closeOldDuplicatesItem.getValue()).toBe(true)
     })

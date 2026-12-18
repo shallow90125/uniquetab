@@ -96,7 +96,7 @@ if (import.meta.vitest) {
       vi.restoreAllMocks()
     })
 
-    it('onCreated: 確定 URL の重複タブを統合する', async () => {
+    it('onCreated: merges a duplicate tab with a settled URL', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
       const deps = makeDeps({})
@@ -117,7 +117,7 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(1)
     })
 
-    it('onCreated 未確定 → onUpdated 確定の順で統合する', async () => {
+    it('merges after onCreated with an unsettled URL followed by onUpdated with a settled one', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
       const deps = makeDeps({})
@@ -144,7 +144,7 @@ if (import.meta.vitest) {
       expect(removeSpy).toHaveBeenCalledWith(newTabId)
     })
 
-    it('onRemoved: キャッシュから除去する', async () => {
+    it('onRemoved: removes the tab from the cache', async () => {
       const deps = makeDeps({})
       const applyRemovedSpy = vi.spyOn(deps.cache, 'applyTabRemoved')
       const { listeners, target } = setupTarget()
@@ -155,7 +155,7 @@ if (import.meta.vitest) {
       expect(applyRemovedSpy).toHaveBeenCalledWith(42)
     })
 
-    it('onInstalled: キャッシュを refresh する', async () => {
+    it('onInstalled: refreshes the cache', async () => {
       const deps = makeDeps({})
       const refreshSpy = vi.spyOn(deps.cache, 'refresh')
       const { listeners, target } = setupTarget()
@@ -166,7 +166,7 @@ if (import.meta.vitest) {
       expect(refreshSpy).toHaveBeenCalled()
     })
 
-    it('disabled では統合しない', async () => {
+    it('does not merge when disabled', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
       const deps = makeDeps({ isEnabled: () => Promise.resolve(false) })
@@ -186,7 +186,7 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(0)
     })
 
-    it('onUpdated: 既存タブの遷移で同じパスになった古いタブを閉じる', async () => {
+    it('onUpdated: closes an old tab when an existing tab navigates to the same path', async () => {
       const oldTab = await fakeBrowser.tabs.create({ url: 'https://example.com/path?a=1' })
       const movingTab = await fakeBrowser.tabs.create({ url: 'https://example.com/other' })
       const movingTabId = movingTab.id ?? -1

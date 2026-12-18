@@ -16,7 +16,7 @@ export function createSerialQueue(): SerialQueue {
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest
   describe('createSerialQueue', () => {
-    it('task を直列に実行する（並行に重ならない）', async () => {
+    it('runs tasks serially (never overlapping)', async () => {
       const queue = createSerialQueue()
       const events: string[] = []
       const make = (label: string) => async () => {
@@ -28,7 +28,7 @@ if (import.meta.vitest) {
       expect(events).toEqual(['a:start', 'a:end', 'b:start', 'b:end'])
     })
 
-    it('lost update を防ぐ: 2 件の read-modify-write が直列化される', async () => {
+    it('prevents lost updates: two read-modify-writes are serialized', async () => {
       const queue = createSerialQueue()
       const store = { value: 0 }
       const increment = async () => {
@@ -40,7 +40,7 @@ if (import.meta.vitest) {
       expect(store.value).toBe(2)
     })
 
-    it('task が reject しても後続は実行される', async () => {
+    it('runs later tasks even when a task rejects', async () => {
       const queue = createSerialQueue()
       let secondRan = false
       const failing = queue(() => Promise.reject(new Error('boom')))

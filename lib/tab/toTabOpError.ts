@@ -11,19 +11,19 @@ export function toTabOpError(error: unknown): TabOpError {
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest
   describe('toTabOpError', () => {
-    it('実ブラウザのタブ不在メッセージを tab-not-found に分類する', () => {
+    it("classifies the real browser's missing tab message as tab-not-found", () => {
       expect(toTabOpError(new Error('No tab with id: 42'))).toBe('tab-not-found')
     })
 
-    it('fakeBrowser のタブ不在メッセージを tab-not-found に分類する', () => {
+    it("classifies fakeBrowser's missing tab message as tab-not-found", () => {
       expect(toTabOpError(new Error('Tab not found'))).toBe('tab-not-found')
     })
 
-    it('その他のエラーは unknown に分類する', () => {
+    it('classifies other errors as unknown', () => {
       expect(toTabOpError(new Error('something else'))).toBe('unknown')
     })
 
-    it('Error 以外も unknown に分類する', () => {
+    it('classifies non-Error values as unknown', () => {
       expect(toTabOpError('boom')).toBe('unknown')
     })
   })

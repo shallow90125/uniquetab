@@ -7,16 +7,16 @@ export const enabledItem = storage.defineItem<boolean>('sync:enabled', {
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest
   describe('enabledItem', () => {
-    it('未設定時は fallback の true を返す', async () => {
+    it('returns the fallback true when unset', async () => {
       expect(await enabledItem.getValue()).toBe(true)
     })
 
-    it('値を往復できる', async () => {
+    it('round-trips a value', async () => {
       await enabledItem.setValue(false)
       expect(await enabledItem.getValue()).toBe(false)
     })
 
-    it('watch で変更を通知する', async () => {
+    it('notifies changes via watch', async () => {
       let observed: boolean | null = null
       const unwatch = enabledItem.watch((value) => {
         observed = value

@@ -18,7 +18,7 @@ if (import.meta.vitest) {
   const { fakeBrowser } = await import('wxt/testing')
 
   describe('removeTab', () => {
-    it('tabs.remove を呼び成功を返す', async () => {
+    it('calls tabs.remove and returns success', async () => {
       const removeSpy = vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
       const result = await removeTab(123)
       expect(result.isOk()).toBe(true)
@@ -26,7 +26,7 @@ if (import.meta.vitest) {
       removeSpy.mockRestore()
     })
 
-    it('既に閉じられたタブ（No tab with id）は成功扱い', async () => {
+    it('treats an already closed tab (No tab with id) as success', async () => {
       const removeSpy = vi
         .spyOn(fakeBrowser.tabs, 'remove')
         .mockRejectedValue(new Error('No tab with id: 123'))
@@ -35,7 +35,7 @@ if (import.meta.vitest) {
       removeSpy.mockRestore()
     })
 
-    it('その他のエラーは握り潰さず err を返す', async () => {
+    it('returns err for other errors instead of swallowing them', async () => {
       const removeSpy = vi
         .spyOn(fakeBrowser.tabs, 'remove')
         .mockRejectedValue(new Error('permission denied'))

@@ -20,36 +20,36 @@ export function normalizeUrl(url: string): string {
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest
   describe('normalizeUrl', () => {
-    it('http を https に統一する', () => {
+    it('converts http to https', () => {
       expect(normalizeUrl('http://example.com/')).toBe('https://example.com/')
     })
 
-    it('先頭の www. を削除する', () => {
+    it('removes a leading www.', () => {
       expect(normalizeUrl('https://www.example.com/')).toBe('https://example.com/')
     })
 
-    it('末尾のスラッシュを削除する（ルート以外）', () => {
+    it('removes a trailing slash (except for the root)', () => {
       expect(normalizeUrl('https://example.com/path/')).toBe('https://example.com/path')
     })
 
-    it('ルートはスラッシュ有無を問わず同一正規形になる', () => {
+    it('normalizes the root to the same form with or without a slash', () => {
       expect(normalizeUrl('https://example.com')).toBe('https://example.com/')
       expect(normalizeUrl('https://example.com/')).toBe('https://example.com/')
     })
 
-    it('ハッシュを削除する', () => {
+    it('removes the hash', () => {
       expect(normalizeUrl('https://example.com/path#section')).toBe('https://example.com/path')
     })
 
-    it('クエリパラメータは保持する', () => {
+    it('keeps query parameters', () => {
       expect(normalizeUrl('https://example.com/path?a=1')).toBe('https://example.com/path?a=1')
     })
 
-    it('複数の規則を同時に適用する', () => {
+    it('applies several rules at once', () => {
       expect(normalizeUrl('http://www.example.com/path/#x')).toBe('https://example.com/path')
     })
 
-    it('不正な URL は原文を返す', () => {
+    it('returns the input as is for an invalid URL', () => {
       expect(normalizeUrl('not a url')).toBe('not a url')
     })
   })

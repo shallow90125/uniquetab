@@ -21,7 +21,7 @@ if (import.meta.vitest) {
   const { fakeBrowser } = await import('wxt/testing')
 
   describe('switchToTab', () => {
-    it('対象タブをアクティブにしウィンドウを前面化する', async () => {
+    it('activates the tab and focuses its window', async () => {
       const tab = await fakeBrowser.tabs.create({ active: false, url: 'https://example.com/' })
       const updateSpy = vi.spyOn(fakeBrowser.tabs, 'update')
       const windowSpy = vi.spyOn(fakeBrowser.windows, 'update')
@@ -35,7 +35,7 @@ if (import.meta.vitest) {
       windowSpy.mockRestore()
     })
 
-    it('存在しないタブは tab-not-found を返す', async () => {
+    it('returns tab-not-found for a missing tab', async () => {
       const result = await switchToTab(999_999)
       expect(result.isErr()).toBe(true)
       expect(result._unsafeUnwrapErr()).toBe('tab-not-found')

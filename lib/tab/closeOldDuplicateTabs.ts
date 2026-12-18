@@ -42,7 +42,7 @@ if (import.meta.vitest) {
       vi.restoreAllMocks()
     })
 
-    it('クエリとハッシュを除いたパスが同じ既存タブを閉じる', async () => {
+    it('closes existing tabs with the same path ignoring query and hash', async () => {
       const oldTabId = await createTab('https://example.com/path?a=1#x', false)
       const newTabId = await createTab('https://example.com/path?b=2', false)
       const removeSpy = mockRemove()
@@ -54,7 +54,7 @@ if (import.meta.vitest) {
       expect(removeSpy).not.toHaveBeenCalledWith(newTabId)
     })
 
-    it('パスが異なるタブは閉じない', async () => {
+    it('does not close tabs with a different path', async () => {
       await createTab('https://example.com/other', false)
       const newTabId = await createTab('https://example.com/path', false)
       const removeSpy = mockRemove()
@@ -65,7 +65,7 @@ if (import.meta.vitest) {
       expect(removeSpy).not.toHaveBeenCalled()
     })
 
-    it('ピン留めタブは閉じない', async () => {
+    it('does not close pinned tabs', async () => {
       await createTab('https://example.com/path', true)
       const newTabId = await createTab('https://example.com/path', false)
       const removeSpy = mockRemove()
@@ -76,7 +76,7 @@ if (import.meta.vitest) {
       expect(removeSpy).not.toHaveBeenCalled()
     })
 
-    it('重複が複数あればすべて閉じる', async () => {
+    it('closes every duplicate when there are several', async () => {
       const a = await createTab('https://example.com/path?a=1', false)
       const b = await createTab('https://example.com/path#b', false)
       const newTabId = await createTab('https://example.com/path', false)
@@ -89,7 +89,7 @@ if (import.meta.vitest) {
       expect(removeSpy).toHaveBeenCalledWith(b)
     })
 
-    it('削除に失敗したタブは件数に含めない', async () => {
+    it('does not count tabs that failed to close', async () => {
       await createTab('https://example.com/path?a=1', false)
       const newTabId = await createTab('https://example.com/path', false)
       vi.spyOn(fakeBrowser.tabs, 'remove').mockRejectedValue(new Error('permission denied'))
@@ -99,7 +99,7 @@ if (import.meta.vitest) {
       expect(result._unsafeUnwrap()).toBe(0)
     })
 
-    it('タブ一覧の取得に失敗したら err を返す', async () => {
+    it('returns err when querying tabs fails', async () => {
       vi.spyOn(fakeBrowser.tabs, 'query').mockRejectedValue(new Error('boom'))
 
       const result = await closeOldDuplicateTabs(1, 'https://example.com/path')

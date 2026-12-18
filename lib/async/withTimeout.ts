@@ -30,13 +30,13 @@ if (import.meta.vitest) {
   const { okAsync } = await import('neverthrow')
 
   describe('withTimeout', () => {
-    it('期限内に解決すれば結果をそのまま返す', async () => {
+    it('returns the result as is when it resolves in time', async () => {
       const result = await withTimeout(okAsync<number, TabOpError>(42), 1000)
       expect(result.isOk()).toBe(true)
       expect(result._unsafeUnwrap()).toBe(42)
     })
 
-    it('期限を超えると timeout を返す', async () => {
+    it('returns timeout when the deadline passes', async () => {
       vi.useFakeTimers()
       const slow = ResultAsync.fromSafePromise<number, TabOpError>(new Promise<number>(() => {}))
       const promise = withTimeout(slow, 5000)

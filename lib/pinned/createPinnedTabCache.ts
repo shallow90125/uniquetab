@@ -131,12 +131,12 @@ if (import.meta.vitest) {
   })
 
   describe('createPinnedTabCache', () => {
-    it('whenReady は reject しない', async () => {
+    it('whenReady never rejects', async () => {
       const cache = createPinnedTabCache()
       await expect(cache.whenReady()).resolves.toBeUndefined()
     })
 
-    it('refresh で既存のピン留めタブを取り込む', async () => {
+    it('loads existing pinned tabs on refresh', async () => {
       await fakeBrowser.tabs.create({ pinned: true, url: 'https://example.com/' })
       const cache = createPinnedTabCache()
       await cache.whenReady()
@@ -144,7 +144,7 @@ if (import.meta.vitest) {
       expect(found?.url).toBe('https://example.com/')
     })
 
-    it('applyTabCreated で追加し findByUrl で正規化一致する', async () => {
+    it('adds with applyTabCreated and matches normalized URLs with findByUrl', async () => {
       const cache = createPinnedTabCache()
       await cache.whenReady()
       cache.applyTabCreated(
@@ -154,7 +154,7 @@ if (import.meta.vitest) {
       expect(found?.id).toBe(1)
     })
 
-    it('excludeTabId で自タブを除外する', async () => {
+    it('excludes the tab itself with excludeTabId', async () => {
       const cache = createPinnedTabCache()
       await cache.whenReady()
       cache.applyTabCreated(
@@ -163,7 +163,7 @@ if (import.meta.vitest) {
       expect(cache.findByUrl('https://example.com/', opts({ excludeTabId: 1 }))).toBeNull()
     })
 
-    it('preferWindowId が一致するエントリを優先する', async () => {
+    it('prefers the entry matching preferWindowId', async () => {
       const cache = createPinnedTabCache()
       await cache.whenReady()
       cache.applyTabCreated(
@@ -175,7 +175,7 @@ if (import.meta.vitest) {
       expect(cache.findByUrl('https://example.com/', opts({ preferWindowId: 20 }))?.id).toBe(2)
     })
 
-    it('複数ウィンドウ同 URL: 一方を remove しても他方が残る', async () => {
+    it('same URL in multiple windows: removing one keeps the other', async () => {
       const cache = createPinnedTabCache()
       await cache.whenReady()
       cache.applyTabCreated(
@@ -188,7 +188,7 @@ if (import.meta.vitest) {
       expect(cache.findByUrl('https://example.com/', opts({}))?.id).toBe(2)
     })
 
-    it('applyTabUpdated で別 URL に遷移すると旧 URL から消える', async () => {
+    it('removes the old URL entry when applyTabUpdated navigates elsewhere', async () => {
       const cache = createPinnedTabCache()
       await cache.whenReady()
       cache.applyTabCreated(makeTab({ id: 1, pinned: true, url: 'https://old.com/', windowId: 10 }))
@@ -201,7 +201,7 @@ if (import.meta.vitest) {
       expect(cache.findByUrl('https://new.com/', opts({}))?.id).toBe(1)
     })
 
-    it('applyTabUpdated でピン解除するとキャッシュから消える', async () => {
+    it('removes the entry from the cache when applyTabUpdated unpins', async () => {
       const cache = createPinnedTabCache()
       await cache.whenReady()
       cache.applyTabCreated(
@@ -215,7 +215,7 @@ if (import.meta.vitest) {
       expect(cache.findByUrl('https://example.com/', opts({}))).toBeNull()
     })
 
-    it('refresh 失敗時は既存 snapshot を維持する', async () => {
+    it('keeps the existing snapshot when refresh fails', async () => {
       await fakeBrowser.tabs.create({ pinned: true, url: 'https://example.com/' })
       const cache = createPinnedTabCache()
       await cache.whenReady()
@@ -227,7 +227,7 @@ if (import.meta.vitest) {
       expect(cache.findByUrl('https://example.com/', opts({}))?.url).toBe('https://example.com/')
     })
 
-    it('refresh 中に届いた apply は swap 後に再適用される', async () => {
+    it('reapplies changes received during refresh after the swap', async () => {
       let resolveQuery!: (tabs: never[]) => void
       const queryPromise = new Promise<never[]>((resolve) => {
         resolveQuery = resolve

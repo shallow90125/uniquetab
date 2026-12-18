@@ -35,7 +35,7 @@ if (import.meta.vitest) {
   })
 
   describe('shouldProcessOnUpdate', () => {
-    it('ピン留めタブは処理しない', () => {
+    it('skips pinned tabs', () => {
       expect(
         shouldProcessOnUpdate(
           { status: 'complete' },
@@ -44,7 +44,7 @@ if (import.meta.vitest) {
       ).toEqual(SKIP)
     })
 
-    it('URL 変更時は変更 URL を対象に処理する', () => {
+    it('processes the changed URL when the URL changes', () => {
       expect(
         shouldProcessOnUpdate({ url: 'https://example.com/a' }, makeTab({ url: 'https://old.com' }))
       ).toEqual({
@@ -53,7 +53,7 @@ if (import.meta.vitest) {
       })
     })
 
-    it('読み込み完了時は現在の URL を対象に処理する', () => {
+    it('processes the current URL when loading completes', () => {
       expect(
         shouldProcessOnUpdate({ status: 'complete' }, makeTab({ url: 'https://example.com' }))
       ).toEqual({
@@ -62,19 +62,19 @@ if (import.meta.vitest) {
       })
     })
 
-    it('変更 URL が未確定なら処理しない', () => {
+    it('skips when the changed URL is unsettled', () => {
       expect(
         shouldProcessOnUpdate({ url: 'chrome://newtab/' }, makeTab({ url: 'chrome://newtab/' }))
       ).toEqual(SKIP)
     })
 
-    it('status のみで URL 未確定なら処理しない', () => {
+    it('skips a status-only change with an unsettled URL', () => {
       expect(
         shouldProcessOnUpdate({ status: 'complete' }, makeTab({ url: 'about:blank' }))
       ).toEqual(SKIP)
     })
 
-    it('関係ない changeInfo（status/url 無し）では処理しない', () => {
+    it('skips an unrelated changeInfo (no status or url)', () => {
       expect(shouldProcessOnUpdate({}, makeTab({ url: 'https://example.com' }))).toEqual(SKIP)
     })
   })

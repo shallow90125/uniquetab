@@ -24,7 +24,7 @@ if (import.meta.vitest) {
   const { fakeBrowser } = await import('wxt/testing')
 
   describe('switchToPinnedTab', () => {
-    it('ピン留めタブへ遷移し新規タブを削除する', async () => {
+    it('switches to the pinned tab and removes the new tab', async () => {
       const pinned = await fakeBrowser.tabs.create({
         active: false,
         pinned: true,

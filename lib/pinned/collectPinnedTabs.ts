@@ -28,7 +28,7 @@ if (import.meta.vitest) {
   const { fakeBrowser } = await import('wxt/testing')
 
   describe('collectPinnedTabs', () => {
-    it('ピン留めタブのみを正規化付きで返す', async () => {
+    it('returns only pinned tabs with normalized URLs', async () => {
       await fakeBrowser.windows.create({ focused: true })
       await fakeBrowser.tabs.create({ pinned: true, url: 'http://www.example.com/' })
       await fakeBrowser.tabs.create({ pinned: false, url: 'https://other.com/' })
@@ -41,7 +41,7 @@ if (import.meta.vitest) {
       expect(entries[0]?.normalizedUrl).toBe('https://example.com/')
     })
 
-    it('url が無いピン留めタブは除外する', async () => {
+    it('excludes pinned tabs without a url', async () => {
       await fakeBrowser.windows.create({ focused: true })
       await fakeBrowser.tabs.create({ pinned: true })
 

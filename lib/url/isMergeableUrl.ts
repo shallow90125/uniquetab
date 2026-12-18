@@ -16,12 +16,12 @@ if (import.meta.vitest) {
       'about:blank',
       'chrome://settings',
       'moz-extension://abc/page.html',
-    ])('対象外の URL を false と判定する: %s', (url) => {
+    ])('returns false for an excluded URL: %s', (url) => {
       expect(isMergeableUrl(url)).toBe(false)
     })
 
     it.each(['https://example.com', 'http://example.com/path'])(
-      '通常 URL を true と判定する: %s',
+      'returns true for a regular URL: %s',
       (url) => {
         expect(isMergeableUrl(url)).toBe(true)
       }

@@ -36,7 +36,7 @@ if (import.meta.vitest) {
   const options: RetryOptions = { attempts: 3, delayMs: 1, timeoutMs: 1000 }
 
   describe('withRetry', () => {
-    it('初回成功なら 1 回で返す', async () => {
+    it('returns after one attempt when the first attempt succeeds', async () => {
       let calls = 0
       const result = await withRetry(() => {
         calls++
@@ -46,7 +46,7 @@ if (import.meta.vitest) {
       expect(calls).toBe(1)
     })
 
-    it('途中で成功すればそれ以降は試行しない', async () => {
+    it('stops trying once an attempt succeeds', async () => {
       let calls = 0
       const result = await withRetry(() => {
         calls++
@@ -56,7 +56,7 @@ if (import.meta.vitest) {
       expect(calls).toBe(3)
     })
 
-    it('全失敗時は attempts 回試行し最後のエラーを伝播する', async () => {
+    it('tries attempts times and propagates the last error when all attempts fail', async () => {
       let calls = 0
       const result = await withRetry(() => {
         calls++

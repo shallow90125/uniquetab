@@ -19,12 +19,12 @@ if (import.meta.vitest) {
       'about:blank',
       'edge://settings',
       'moz-extension://abc/page.html',
-    ])('内部 URL を true と判定する: %s', (url) => {
+    ])('returns true for an internal URL: %s', (url) => {
       expect(isInternalUrl(url)).toBe(true)
     })
 
     it.each(['https://example.com', 'http://example.com', 'file:///tmp/a.html'])(
-      '通常 URL を false と判定する: %s',
+      'returns false for a regular URL: %s',
       (url) => {
         expect(isInternalUrl(url)).toBe(false)
       }

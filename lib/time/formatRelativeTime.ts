@@ -34,31 +34,31 @@ if (import.meta.vitest) {
   describe('formatRelativeTime', () => {
     const now = new Date('2026-06-05T12:00:00Z')
 
-    it('1 分未満は「たった今」', () => {
+    it('under 1 minute is "たった今"', () => {
       expect(formatRelativeTime(new Date('2026-06-05T11:59:30Z'), now)).toBe('たった今')
     })
 
-    it('1 分以上 1 時間未満は「N分前」', () => {
+    it('1 minute to under 1 hour is "N分前"', () => {
       expect(formatRelativeTime(new Date('2026-06-05T11:30:00Z'), now)).toBe('30分前')
     })
 
-    it('境界: ちょうど 1 分前は「1分前」', () => {
+    it('boundary: exactly 1 minute ago is "1分前"', () => {
       expect(formatRelativeTime(new Date('2026-06-05T11:59:00Z'), now)).toBe('1分前')
     })
 
-    it('1 時間以上 24 時間未満は「N時間前」', () => {
+    it('1 hour to under 24 hours is "N時間前"', () => {
       expect(formatRelativeTime(new Date('2026-06-05T09:00:00Z'), now)).toBe('3時間前')
     })
 
-    it('境界: ちょうど 60 分前は「1時間前」', () => {
+    it('boundary: exactly 60 minutes ago is "1時間前"', () => {
       expect(formatRelativeTime(new Date('2026-06-05T11:00:00Z'), now)).toBe('1時間前')
     })
 
-    it('24 時間以上 7 日未満は「N日前」', () => {
+    it('24 hours to under 7 days is "N日前"', () => {
       expect(formatRelativeTime(new Date('2026-06-02T12:00:00Z'), now)).toBe('3日前')
     })
 
-    it('7 日以上は絶対日時を返す', () => {
+    it('returns an absolute date for 7 days or more', () => {
       const result = formatRelativeTime(new Date('2026-05-20T12:00:00Z'), now)
       expect(result).not.toBe('たった今')
       expect(result).toMatch(/2026/)
