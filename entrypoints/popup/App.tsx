@@ -14,7 +14,6 @@ function App() {
   const [closeOldDuplicates, setCloseOldDuplicates] = createSignal(false)
   const [statistics, setStatistics] = createSignal<Statistics>(DEFAULT_STATISTICS)
 
-  // watch 登録と onCleanup は await 前に同期的に行い reactive owner を保つ
   const unwatchEnabled = enabledItem.watch((value) => setEnabled(value))
   const unwatchCloseOldDuplicates = closeOldDuplicatesItem.watch((value) =>
     setCloseOldDuplicates(value)
@@ -33,11 +32,10 @@ function App() {
   })
 
   const handleToggle = async (next: boolean) => {
-    setEnabled(next) // 楽観更新
+    setEnabled(next)
     try {
       await enabledItem.setValue(next)
     } catch {
-      // 失敗時は実値で signal を戻す（checkbox は signal にバインドされ再描画される）
       setEnabled(await enabledItem.getValue())
       alert('設定の更新に失敗しました')
     }
@@ -64,7 +62,6 @@ function App() {
     }
   }
 
-  // lastMergeTime（string | null）を相対表現へ。null / 不正値は '-'
   const lastMergeLabel = () => {
     const value = statistics().lastMergeTime
     if (value === null) {

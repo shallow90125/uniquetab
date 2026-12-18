@@ -6,14 +6,6 @@ import type { TabOpError } from '../tab/types'
 import { normalizeUrl } from '../url/normalizeUrl'
 import type { PinnedTabEntry } from './types'
 
-/**
- * 全ウィンドウのピン留めタブを取得し `PinnedTabEntry[]` を生成する。
- *
- * `id` / `windowId` / `url` のいずれかが undefined のタブは除外する
- * （非 null assertion を使わず明示 guard）。
- *
- * @returns ピン留めタブのエントリ配列（取得失敗時は `TabOpError`）
- */
 export function collectPinnedTabs(): ResultAsync<PinnedTabEntry[], TabOpError> {
   return ResultAsyncImpl.fromPromise(
     browser.tabs.query({ pinned: true }),

@@ -1,4 +1,3 @@
-/** 拡張機能の処理対象外とする内部スキーム */
 const INTERNAL_SCHEMES = [
   'chrome:',
   'chrome-extension:',
@@ -7,12 +6,6 @@ const INTERNAL_SCHEMES = [
   'moz-extension:',
 ] as const
 
-/**
- * ブラウザ内部 URL（`chrome:` や `about:` 等）かどうかを判定する。
- *
- * @param url 判定対象の URL
- * @returns 内部スキームで始まる場合 true
- */
 export function isInternalUrl(url: string): boolean {
   return INTERNAL_SCHEMES.some((scheme) => url.startsWith(scheme))
 }

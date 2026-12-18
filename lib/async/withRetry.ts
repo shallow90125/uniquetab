@@ -5,26 +5,12 @@ import type { TabOpError } from '../tab/types'
 import { delay } from './delay'
 import { withTimeout } from './withTimeout'
 
-/** `withRetry` のオプション */
 export type RetryOptions = {
-  /** 合計試行回数（リトライ追加回数ではない） */
   attempts: number
-  /** 各失敗後の待機時間（ミリ秒） */
   delayMs: number
-  /** 1 試行あたりのタイムアウト（ミリ秒） */
   timeoutMs: number
 }
 
-/**
- * `ResultAsync` 操作をタイムアウト付きでリトライする。
- *
- * `attempts` 回まで試行し、各失敗後に `delayMs` 待機する。
- * 全失敗時は最後の `TabOpError` をそのまま伝播する（潰さない）。
- *
- * @param op 試行する操作を生成する関数（試行ごとに新規生成）
- * @param options リトライ設定
- * @returns 最初に成功した結果、または最後の失敗
- */
 export function withRetry<T>(
   op: () => ResultAsync<T, TabOpError>,
   options: RetryOptions

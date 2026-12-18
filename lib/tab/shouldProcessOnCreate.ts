@@ -1,15 +1,5 @@
 import type { TabSnapshot } from './types'
 
-/**
- * `tabs.onCreated` で重複判定処理を起動すべきかを判定する。
- *
- * - ピン留めタブは対象外（ピン留め同士は統合しない）
- * - URL 未確定（空 / `chrome://newtab/` / `about:blank`）は対象外
- *   （この場合は後続の `onUpdated` で処理される）
- *
- * @param tab 作成されたタブ
- * @returns 処理を起動すべき場合 true
- */
 export function shouldProcessOnCreate(tab: TabSnapshot): boolean {
   if (tab.pinned) {
     return false

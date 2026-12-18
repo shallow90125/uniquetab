@@ -3,11 +3,6 @@ import { storage } from 'wxt/utils/storage'
 import { DEFAULT_STATISTICS } from './types'
 import type { Statistics } from './types'
 
-/**
- * 統合の統計情報。
- *
- * v1 の `chrome.storage.sync` の `statistics` キーと同一形なのでデータが引き継がれる。
- */
 export const statisticsItem = storage.defineItem<Statistics>('sync:statistics', {
   fallback: DEFAULT_STATISTICS,
 })

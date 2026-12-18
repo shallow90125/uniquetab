@@ -1,14 +1,5 @@
 import { isInternalUrl } from './isInternalUrl'
 
-/**
- * 重複統合の対象になりうる URL かどうかを判定する。
- *
- * 空文字・`chrome://newtab/`・`about:blank`・内部 URL を対象外とする
- * （v1 の各所に散在していた除外判定を集約したもの）。
- *
- * @param url 判定対象の URL
- * @returns 統合対象になりうる場合 true
- */
 export function isMergeableUrl(url: string): boolean {
   if (!url || url === 'chrome://newtab/' || url === 'about:blank') {
     return false

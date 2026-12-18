@@ -3,7 +3,6 @@ import { normalizeUrl } from '../url/normalizeUrl'
 import { collectPinnedTabs } from './collectPinnedTabs'
 import type { FindByUrlOptions, PinnedTabCache, PinnedTabEntry } from './types'
 
-/** 内部 Map から指定 tabId のエントリを全走査で除去する（空配列キーは削除） */
 function removeTabFromMap(map: Map<string, PinnedTabEntry[]>, tabId: number): void {
   for (const [key, entries] of map) {
     const filtered = entries.filter((entry) => entry.id !== tabId)
@@ -15,14 +14,12 @@ function removeTabFromMap(map: Map<string, PinnedTabEntry[]>, tabId: number): vo
   }
 }
 
-/** 内部 Map にエントリを追加する（同一 normalizedUrl は配列で複数保持） */
 function addEntryToMap(map: Map<string, PinnedTabEntry[]>, entry: PinnedTabEntry): void {
   const list = map.get(entry.normalizedUrl) ?? []
   list.push(entry)
   map.set(entry.normalizedUrl, list)
 }
 
-/** タブ情報をエントリに変換する（必須フィールド欠落時は null） */
 function toEntry(tab: TabSnapshot): PinnedTabEntry | null {
   const { id, title, url, windowId } = tab
   if (id === undefined || windowId === undefined || url === undefined) {
@@ -31,26 +28,9 @@ function toEntry(tab: TabSnapshot): PinnedTabEntry | null {
   return { id, normalizedUrl: normalizeUrl(url), title, url, windowId }
 }
 
-/**
- * ピン留めタブのキャッシュファクトリ。
- *
- * クロージャに `Map<normalizedUrl, PinnedTabEntry[]>`（値は配列 = 複数ウィンドウ同 URL 対応）と
- * 排他的な refresh チェーンを閉じ込める（class インスタンスの関数型代替）。
- *
- * 不変条件:
- * - 生成時に初回 `refresh()` を開始し `ready` に束ねる。`whenReady()` は reject しない。
- * - `refresh()` は新 Map をローカル構築し、`collectPinnedTabs()` 完了後に内部参照を一括 swap する
- *   （構築途中の Map を `findByUrl` に晒さない）。多重 refresh は直列化する。
- * - refresh 失敗時は既存 snapshot を維持する（swap しない）。
- * - refresh 中に届いた `applyTab*` は保留バッファに積み、swap 後に再適用してから解決する。
- *
- * @returns ピン留めタブキャッシュ API
- */
 export function createPinnedTabCache(): PinnedTabCache {
   let cache = new Map<string, PinnedTabEntry[]>()
-  // refresh の await 中だけ非 null。apply 操作をここに退避する
   let pendingOps: Array<(map: Map<string, PinnedTabEntry[]>) => void> | null = null
-  // 直列化のための refresh チェーン
   let refreshChain: Promise<void> = Promise.resolve()
 
   const doRefresh = async (): Promise<void> => {
@@ -60,33 +40,28 @@ export function createPinnedTabCache(): PinnedTabCache {
     pendingOps = null
 
     if (result.isErr()) {
-      // 失敗時は swap せず現行 snapshot を維持し、退避分のみ現行に適用
       for (const op of buffered) {
         op(cache)
       }
       return
     }
 
-    // 新 Map を構築して原子的に swap
     const next = new Map<string, PinnedTabEntry[]>()
     for (const entry of result.value) {
       addEntryToMap(next, entry)
     }
     cache = next
 
-    // refresh 中に届いた apply を再適用
     for (const op of buffered) {
       op(cache)
     }
   }
 
   const refresh = (): Promise<void> => {
-    // 失敗時も後続を止めないよう onRejected でも doRefresh を継続
     refreshChain = refreshChain.then(doRefresh, doRefresh)
     return refreshChain
   }
 
-  // 生成時に初回 refresh を開始
   const ready = refresh()
 
   const runOrBuffer = (op: (map: Map<string, PinnedTabEntry[]>) => void): void => {
@@ -99,11 +74,9 @@ export function createPinnedTabCache(): PinnedTabCache {
 
   const applyUpsert = (tab: TabSnapshot): void => {
     runOrBuffer((map) => {
-      // stale 排除: まず tabId を全エントリから除去
       if (tab.id !== undefined) {
         removeTabFromMap(map, tab.id)
       }
-      // ピン留め かつ URL 確定の場合のみ再登録
       if (tab.pinned) {
         const entry = toEntry(tab)
         if (entry !== null) {
@@ -251,12 +224,10 @@ if (import.meta.vitest) {
       await cache.refresh()
       spy.mockRestore()
 
-      // 失敗しても旧スナップショットが残る
       expect(cache.findByUrl('https://example.com/', opts({}))?.url).toBe('https://example.com/')
     })
 
     it('refresh 中に届いた apply は swap 後に再適用される', async () => {
-      // query の解決を外部から制御するための deferred（空配列で解決するため要素型は never[]）
       let resolveQuery!: (tabs: never[]) => void
       const queryPromise = new Promise<never[]>((resolve) => {
         resolveQuery = resolve
@@ -264,13 +235,10 @@ if (import.meta.vitest) {
       const spy = vi.spyOn(fakeBrowser.tabs, 'query').mockReturnValue(queryPromise)
 
       const cache = createPinnedTabCache()
-      // doRefresh が collectPinnedTabs() の await で停止するまで待つ
       await new Promise((resolve) => setTimeout(resolve, 0))
-      // refresh の await 中に apply を発火（バッファに積まれる）
       cache.applyTabCreated(
         makeTab({ id: 99, pinned: true, url: 'https://buffered.com/', windowId: 10 })
       )
-      // collect 完了
       resolveQuery([])
       await cache.whenReady()
       spy.mockRestore()

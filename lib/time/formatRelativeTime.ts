@@ -1,25 +1,7 @@
-/** 1 分（ミリ秒） */
 const MINUTE_MS = 60_000
-/** 1 時間（ミリ秒） */
 const HOUR_MS = 3_600_000
-/** 1 日（ミリ秒） */
 const DAY_MS = 86_400_000
 
-/**
- * 基準時刻からの相対表現を日本語で返す。
- *
- * - 1 分未満: `たった今`
- * - 1 時間未満: `N分前`
- * - 24 時間未満: `N時間前`
- * - 7 日未満: `N日前`
- * - それ以上: 絶対日時（`ja-JP` ロケール）
- *
- * `now` を引数注入することで決定論的にテストできる。
- *
- * @param target 対象の時刻
- * @param now 基準となる現在時刻
- * @returns 相対時間の文字列
- */
 export function formatRelativeTime(target: Date, now: Date): string {
   const diffMs = now.getTime() - target.getTime()
   const diffMins = Math.floor(diffMs / MINUTE_MS)

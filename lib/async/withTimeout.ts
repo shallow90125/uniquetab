@@ -3,16 +3,6 @@ import type { Result } from 'neverthrow'
 
 import type { TabOpError } from '../tab/types'
 
-/**
- * `ResultAsync` 操作にタイムアウトを付与する。
- *
- * タイマーは reject ではなく `err('timeout')` を解決する Promise として `Promise.race` 相当で扱い、
- * 結果を `ResultAsync<T, TabOpError>` に正規化する。`op` 解決時はタイマーを解除する。
- *
- * @param op タイムアウトを付与する操作
- * @param ms タイムアウト時間（ミリ秒）
- * @returns タイムアウト付きの操作結果
- */
 export function withTimeout<T>(
   op: ResultAsync<T, TabOpError>,
   ms: number

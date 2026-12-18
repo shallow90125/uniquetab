@@ -1,35 +1,16 @@
-/**
- * URL を比較用に正規化する。
- *
- * - `http:` を `https:` に統一する（その他のスキームはそのまま）
- * - 先頭の `www.` を削除する
- * - 末尾のスラッシュを削除する（ルートパスはブラウザ正規形の `/` に統一）
- * - ハッシュ（`#...`）を削除する
- * - クエリ文字列は保持する
- *
- * URL オブジェクトで再構築することで `example.com` と `example.com/` のような
- * 等価な表記を同一の正規形に揃える。パースに失敗した場合は原文をそのまま返す。
- *
- * @param url 正規化対象の URL
- * @returns 正規化された URL（失敗時は原文）
- */
 export function normalizeUrl(url: string): string {
   try {
     const parsed = new URL(url)
 
-    // プロトコルを https に統一（http のみ。ftp 等は維持）
     const protocol = parsed.protocol === 'http:' ? 'https:' : parsed.protocol
 
-    // www. プレフィックスを削除（host は port を含む）
     const host = parsed.host.replace(/^www\./, '')
 
-    // 末尾スラッシュを削除（ルートパス `/` は維持しブラウザ正規形に揃える）
     const pathname =
       parsed.pathname !== '/' && parsed.pathname.endsWith('/')
         ? parsed.pathname.slice(0, -1)
         : parsed.pathname
 
-    // ハッシュは捨て、クエリは保持して再構築
     return `${protocol}//${host}${pathname}${parsed.search}`
   } catch {
     return url

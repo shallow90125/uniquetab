@@ -1,6 +1,5 @@
 import { defineConfig } from 'wxt'
 
-// See https://wxt.dev/api/config.html
 export default defineConfig({
   manifest: {
     action: { default_title: 'UniqueTab' },
@@ -9,6 +8,5 @@ export default defineConfig({
     permissions: ['tabs', 'storage'],
   },
   modules: ['@wxt-dev/module-solid'],
-  // in-source test を本番バンドルから除去（DCE）
   vite: () => ({ define: { 'import.meta.vitest': 'undefined' } }),
 })

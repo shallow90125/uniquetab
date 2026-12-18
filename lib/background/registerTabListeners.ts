@@ -4,7 +4,6 @@ import { shouldProcessOnCreate } from '../tab/shouldProcessOnCreate'
 import { shouldProcessOnUpdate } from '../tab/shouldProcessOnUpdate'
 import type { TabChangeInfo, TabSnapshot } from '../tab/types'
 
-/** リスナー登録先のイベント群（fakeBrowser でも実ブラウザでも満たせる最小形） */
 export type TabEventTarget = {
   onCreated: { addListener: (callback: (tab: TabSnapshot) => void) => void }
   onInstalled: { addListener: (callback: () => void) => void }
@@ -16,15 +15,6 @@ export type TabEventTarget = {
   }
 }
 
-/**
- * タブ関連イベントへのリスナーを登録する配線ロジック。
- *
- * 各イベントで「キャッシュ反映 → 処理判定」の順に実行する。
- * `entrypoints/background.ts` はこの関数を呼ぶだけの薄い層とし、配線を fakeBrowser で結合テストできる。
- *
- * @param target 購読対象のイベント群
- * @param deps 処理に必要な依存
- */
 export function registerTabListeners(target: TabEventTarget, deps: ProcessTabUrlDeps): void {
   target.onCreated.addListener((tab) => {
     deps.cache.applyTabCreated(tab)
@@ -94,7 +84,6 @@ if (import.meta.vitest) {
     return { id: tab.id ?? -1, windowId: tab.windowId ?? -1 }
   }
 
-  // switchToPinnedTab 内の delay(100) と統計更新を待つ（fire-and-forget な処理の完了待ち）
   const flush = () => new Promise((resolve) => setTimeout(resolve, 200))
 
   const mergedTabs = async (): Promise<number> => (await statisticsItem.getValue()).mergedTabs
@@ -137,7 +126,6 @@ if (import.meta.vitest) {
       await deps.cache.whenReady()
 
       const newTabId = pinned.id + 1000
-      // 未確定 URL では統合しない
       listeners.created[0]?.({
         id: newTabId,
         pinned: false,
@@ -147,7 +135,6 @@ if (import.meta.vitest) {
       await flush()
       expect(removeSpy).not.toHaveBeenCalled()
 
-      // URL 確定で統合される
       listeners.updated[0]?.(
         newTabId,
         { url: 'https://example.com/' },

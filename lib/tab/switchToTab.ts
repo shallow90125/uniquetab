@@ -5,15 +5,6 @@ import { browser } from 'wxt/browser'
 import { toTabOpError } from './toTabOpError'
 import type { TabOpError } from './types'
 
-/**
- * 指定タブをアクティブにし、そのウィンドウを前面に表示する。
- *
- * `tabs.get` で得た `windowId` が undefined の場合は `windows.update` を skip する
- * （明示 guard、非 null assertion 不使用）。
- *
- * @param tabId 遷移先のタブ ID
- * @returns 操作結果
- */
 export function switchToTab(tabId: number): ResultAsync<void, TabOpError> {
   const run = async (): Promise<void> => {
     await browser.tabs.update(tabId, { active: true })

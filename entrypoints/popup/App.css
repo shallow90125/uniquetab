@@ -55,7 +55,6 @@ main {
   line-height: 1.4;
 }
 
-/* トグルスイッチ */
 .toggle-switch {
   position: relative;
   display: inline-block;
@@ -120,7 +119,6 @@ input:focus + .slider {
   margin: 16px 0;
 }
 
-/* 統計情報 */
 .statistics {
   padding: 12px;
   background-color: #f8f9fa;

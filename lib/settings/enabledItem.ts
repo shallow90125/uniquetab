@@ -1,11 +1,5 @@
 import { storage } from 'wxt/utils/storage'
 
-/**
- * 拡張機能の有効・無効フラグ。
- *
- * v1 の `chrome.storage.sync` の `enabled` キーと同一なのでデータが引き継がれる。
- * `fallback: true` により未設定時はデフォルトで有効。
- */
 export const enabledItem = storage.defineItem<boolean>('sync:enabled', {
   fallback: true,
 })

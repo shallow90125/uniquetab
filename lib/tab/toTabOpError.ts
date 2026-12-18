@@ -1,14 +1,5 @@
 import type { TabOpError } from './types'
 
-/**
- * 例外を `TabOpError` に分類する。
- *
- * タブ不在を表すメッセージ（実ブラウザの `No tab with id` / fakeBrowser の `Tab not found`）は
- * `tab-not-found`、それ以外は `unknown` とする。
- *
- * @param error 捕捉した例外
- * @returns 分類された `TabOpError`
- */
 export function toTabOpError(error: unknown): TabOpError {
   const message = error instanceof Error ? error.message : String(error)
   if (message.includes('No tab with id') || message.includes('Tab not found')) {

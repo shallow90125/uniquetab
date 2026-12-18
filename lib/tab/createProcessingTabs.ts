@@ -1,17 +1,8 @@
-/** 処理中タブの二重処理を防ぐトラッカー */
 export type ProcessingTabs = {
   release: (tabId: number) => void
   tryAcquire: (tabId: number) => boolean
 }
 
-/**
- * 処理中タブ ID を `Set` で管理するファクトリ。
- *
- * `tryAcquire` は未処理なら登録して true、既に処理中なら false を返す。
- * `release` は処理完了時に登録を解除する（class のインスタンス変数の関数型代替）。
- *
- * @returns 取得・解放 API
- */
 export function createProcessingTabs(): ProcessingTabs {
   const processing = new Set<number>()
 

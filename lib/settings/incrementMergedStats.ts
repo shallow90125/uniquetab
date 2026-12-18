@@ -1,13 +1,5 @@
 import { statisticsItem } from './statisticsItem'
 
-/**
- * 統合数を 1 加算し、最終統合時刻を更新する。
- *
- * `getValue`（fallback 適用済み）を読んでから `setValue` する。
- * `now` を引数注入することで決定論的にテストできる。
- *
- * @param now 最終統合時刻として記録する現在時刻
- */
 export async function incrementMergedStats(now: Date): Promise<void> {
   const current = await statisticsItem.getValue()
   await statisticsItem.setValue({

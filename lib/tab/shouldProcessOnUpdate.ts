@@ -1,26 +1,12 @@
 import type { TabChangeInfo, TabSnapshot } from './types'
 
-/** `shouldProcessOnUpdate` の判定結果 */
 export type UpdateDecision = {
   process: boolean
   url: string | null
 }
 
-/** 処理対象外の判定結果 */
 const SKIP: UpdateDecision = { process: false, url: null }
 
-/**
- * `tabs.onUpdated` で重複判定処理を起動すべきかを判定する。
- *
- * - ピン留めタブは対象外
- * - URL が変更された（`changeInfo.url`）か、読み込み完了（`status === 'complete'`）で
- *   タブに確定 URL がある場合に処理する
- * - 処理する場合は対象 URL（変更 URL 優先、無ければ現在の URL）を返す
- *
- * @param changeInfo 変更情報
- * @param tab 更新後のタブ
- * @returns 処理可否と対象 URL
- */
 export function shouldProcessOnUpdate(changeInfo: TabChangeInfo, tab: TabSnapshot): UpdateDecision {
   if (tab.pinned) {
     return SKIP
@@ -36,7 +22,6 @@ export function shouldProcessOnUpdate(changeInfo: TabChangeInfo, tab: TabSnapsho
     return SKIP
   }
 
-  // 変更 URL を優先し、無ければ現在の URL を処理対象にする
   const url = changeInfo.url ?? tab.url ?? null
   return { process: true, url }
 }

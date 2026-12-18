@@ -1,9 +1,6 @@
 import { statisticsItem } from './statisticsItem'
 import { DEFAULT_STATISTICS } from './types'
 
-/**
- * 統計情報を初期値にリセットする。
- */
 export async function resetStatistics(): Promise<void> {
   await statisticsItem.setValue(DEFAULT_STATISTICS)
 }

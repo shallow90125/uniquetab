@@ -1,9 +1,3 @@
-/**
- * 指定ミリ秒だけ待機する Promise を返す。
- *
- * @param ms 待機時間（ミリ秒）
- * @returns 待機後に解決する Promise
- */
 export function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms)
