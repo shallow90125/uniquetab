@@ -4,7 +4,7 @@ This file provides guidance to coding agents (Claude Code, Codex, etc.) when wor
 
 ## Project Overview
 
-UniqueTab is a browser extension that prevents multiple tabs with the same URL as a pinned tab. When a duplicate opens, it closes the new tab and focuses the existing pinned tab. Optionally, it also closes older unpinned tabs whose URL duplicates the opened one. Each feature can be turned on or off independently, and each has a configurable URL match level (`origin` / `path` / `query` / `fragment`; defaults: `query` for pinned tabs, `fragment` for old tabs).
+UniqueTab is a browser extension that prevents multiple tabs with the same URL as a pinned tab. When a duplicate opens, it closes the new tab and focuses the existing pinned tab. Optionally, it also closes older unpinned tabs whose URL duplicates the opened one. Each feature can be turned on or off independently, and each has a configurable URL match level (`origin` / `path` / `query` / `fragment`; default: `query`).
 
 The extension is built with **WXT + SolidJS** and supports Chrome and Firefox. The original Vanilla JS implementation (v1) was removed in commit `c931764`; check the git history if you need it as a reference.
 
@@ -37,10 +37,9 @@ Domain logic lives in `lib/`, one function per file:
 - `lib/tab/` — the core flow (`processTabUrl`), tab operations (`switchToPinnedTab`, `removeTab`, `closeOldDuplicateTabs`) and processing decisions
 - `lib/pinned/` — pinned tab cache (`createPinnedTabCache`)
 - `lib/url/` — URL comparison keys per match level (`toMatchKey`) and classification (`isMergeableUrl`)
-- `lib/settings/` — `wxt/utils/storage` items (`sync:enabled` = merge into pinned tabs, kept from v1 for compatibility, `sync:pinnedMatchLevel`, `sync:closeOldDuplicates`, `sync:closeOldDuplicatesMatchLevel`, `sync:language`, `sync:statistics`) and statistics updates
+- `lib/settings/` — `wxt/utils/storage` items (`sync:enabled` = merge into pinned tabs, kept from v1 for compatibility, `sync:pinnedMatchLevel`, `sync:closeOldDuplicates`, `sync:closeOldDuplicatesMatchLevel`, `sync:language`)
 - `lib/i18n/` — locale resolution, message loading and formatting for the popup
-- `lib/async/` — serial queue, retry, timeout and delay helpers
-- `lib/time/` — relative time formatting
+- `lib/async/` — retry, timeout and delay helpers
 
 Performance target: merging a duplicate tab should complete within 100 ms.
 
@@ -51,7 +50,6 @@ The extension supports English (default) and Japanese via the WebExtension i18n 
 - Messages live in `public/_locales/{en,ja}/messages.json`. `default_locale` is `en`
 - The manifest uses `__MSG_*__` placeholders (`wxt.config.ts`)
 - The manifest follows the browser language. The popup lets users pick `auto` (browser language), `en` or `ja`, stored in `sync:language`. Because `browser.i18n.getMessage` cannot switch locales, the popup fetches `_locales/<locale>/messages.json` (`loadMessages`) and formats it with `formatMessage`, which follows the WebExtension placeholder rules
-- Locale-dependent formatting (e.g. `formatRelativeTime`) takes the resolved locale (`resolveLocale`)
 - When adding a message, add it to every locale. `tests/locales.test.ts` fails if the keys differ
 
 The README is written in English with a Japanese translation (`README.ja.md`). Keep both in sync.

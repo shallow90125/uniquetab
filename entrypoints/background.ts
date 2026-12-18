@@ -1,4 +1,3 @@
-import { createSerialQueue } from '@/lib/async/createSerialQueue'
 import { registerTabListeners } from '@/lib/background/registerTabListeners'
 import { createPinnedTabCache } from '@/lib/pinned/createPinnedTabCache'
 import { closeOldDuplicatesItem } from '@/lib/settings/closeOldDuplicatesItem'
@@ -10,7 +9,6 @@ import { createProcessingTabs } from '@/lib/tab/createProcessingTabs'
 export default defineBackground(() => {
   const cache = createPinnedTabCache()
   const processingTabs = createProcessingTabs()
-  const enqueueStats = createSerialQueue()
 
   registerTabListeners(
     {
@@ -22,10 +20,8 @@ export default defineBackground(() => {
     {
       cache,
       closeOldDuplicatesMatchLevel: () => closeOldDuplicatesMatchLevelItem.getValue(),
-      enqueueStats,
       isCloseOldDuplicatesEnabled: () => closeOldDuplicatesItem.getValue(),
       isMergeIntoPinnedEnabled: () => mergeIntoPinnedItem.getValue(),
-      now: () => new Date(),
       pinnedMatchLevel: () => pinnedMatchLevelItem.getValue(),
       processingTabs,
     }

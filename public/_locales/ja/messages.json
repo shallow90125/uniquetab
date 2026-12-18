@@ -8,9 +8,6 @@
   "closeOldDuplicatesTitle": {
     "message": "古い重複タブを閉じる"
   },
-  "confirmResetStatistics": {
-    "message": "統計情報をリセットしますか?"
-  },
   "extDescription": {
     "message": "ピン留めされたタブと同一 URL のタブが複数開かれることを防ぎます"
   },
@@ -22,9 +19,6 @@
   },
   "languageTitle": {
     "message": "言語"
-  },
-  "lastMergeTimeLabel": {
-    "message": "最終統合時刻"
   },
   "matchLevelFragment": {
     "message": "フラグメント"
@@ -47,23 +41,11 @@
   "mergeIntoPinnedTitle": {
     "message": "ピン留めタブに統合"
   },
-  "mergedTabsLabel": {
-    "message": "統合されたタブ数"
-  },
   "popupSubtitle": {
     "message": "タブの重複を防止"
   },
-  "resetStatistics": {
-    "message": "統計をリセット"
-  },
   "settingsUpdateFailed": {
     "message": "設定の更新に失敗しました"
-  },
-  "statisticsResetFailed": {
-    "message": "統計情報のリセットに失敗しました"
-  },
-  "statisticsTitle": {
-    "message": "統計情報"
   },
   "version": {
     "message": "バージョン $VERSION$",

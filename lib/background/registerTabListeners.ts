@@ -46,10 +46,6 @@ if (import.meta.vitest) {
   const { fakeBrowser } = await import('wxt/testing')
   const { createPinnedTabCache } = await import('../pinned/createPinnedTabCache')
   const { createProcessingTabs } = await import('../tab/createProcessingTabs')
-  const { createSerialQueue } = await import('../async/createSerialQueue')
-  const { statisticsItem } = await import('../settings/statisticsItem')
-
-  const NOW = new Date('2026-06-05T12:00:00.000Z')
 
   type Listeners = {
     created: Array<(tab: TabSnapshot) => void>
@@ -71,11 +67,9 @@ if (import.meta.vitest) {
 
   const makeDeps = (overrides: Partial<ProcessTabUrlDeps>): ProcessTabUrlDeps => ({
     cache: createPinnedTabCache(),
-    closeOldDuplicatesMatchLevel: () => Promise.resolve('fragment'),
-    enqueueStats: createSerialQueue(),
+    closeOldDuplicatesMatchLevel: () => Promise.resolve('query'),
     isCloseOldDuplicatesEnabled: () => Promise.resolve(false),
     isMergeIntoPinnedEnabled: () => Promise.resolve(true),
-    now: () => NOW,
     pinnedMatchLevel: () => Promise.resolve('query'),
     processingTabs: createProcessingTabs(),
     ...overrides,
@@ -87,8 +81,6 @@ if (import.meta.vitest) {
   }
 
   const flush = () => new Promise((resolve) => setTimeout(resolve, 200))
-
-  const mergedTabs = async (): Promise<number> => (await statisticsItem.getValue()).mergedTabs
 
   describe('registerTabListeners', () => {
     beforeEach(async () => {
@@ -116,7 +108,6 @@ if (import.meta.vitest) {
       await flush()
 
       expect(removeSpy).toHaveBeenCalledWith(newTabId)
-      expect(await mergedTabs()).toBe(1)
     })
 
     it('merges after onCreated with an unsettled URL followed by onUpdated with a settled one', async () => {
@@ -185,7 +176,6 @@ if (import.meta.vitest) {
       await flush()
 
       expect(removeSpy).not.toHaveBeenCalled()
-      expect(await mergedTabs()).toBe(0)
     })
 
     it('onUpdated: closes an old tab when an existing tab navigates to the same path', async () => {

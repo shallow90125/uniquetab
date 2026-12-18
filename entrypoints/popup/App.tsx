@@ -11,11 +11,6 @@ import { closeOldDuplicatesMatchLevelItem } from '@/lib/settings/closeOldDuplica
 import { languageItem } from '@/lib/settings/languageItem'
 import { mergeIntoPinnedItem } from '@/lib/settings/mergeIntoPinnedItem'
 import { pinnedMatchLevelItem } from '@/lib/settings/pinnedMatchLevelItem'
-import { resetStatistics } from '@/lib/settings/resetStatistics'
-import { statisticsItem } from '@/lib/settings/statisticsItem'
-import { DEFAULT_STATISTICS } from '@/lib/settings/types'
-import type { Statistics } from '@/lib/settings/types'
-import { formatRelativeTime } from '@/lib/time/formatRelativeTime'
 import type { MatchLevel } from '@/lib/url/types'
 
 const MATCH_LEVEL_MESSAGES: Record<MatchLevel, string> = {
@@ -39,9 +34,8 @@ function App() {
   const [pinnedMatchLevel, setPinnedMatchLevel] = createSignal<MatchLevel>('query')
   const [closeOldDuplicates, setCloseOldDuplicates] = createSignal(false)
   const [closeOldDuplicatesMatchLevel, setCloseOldDuplicatesMatchLevel] =
-    createSignal<MatchLevel>('fragment')
+    createSignal<MatchLevel>('query')
   const [language, setLanguage] = createSignal<Language | null>(null)
-  const [statistics, setStatistics] = createSignal<Statistics>(DEFAULT_STATISTICS)
 
   const locale = () => {
     const value = language()
@@ -63,7 +57,6 @@ function App() {
     closeOldDuplicatesItem.watch((value) => setCloseOldDuplicates(value)),
     closeOldDuplicatesMatchLevelItem.watch((value) => setCloseOldDuplicatesMatchLevel(value)),
     languageItem.watch((value) => setLanguage(value)),
-    statisticsItem.watch((value) => setStatistics(value)),
   ]
   onCleanup(() => {
     for (const unwatch of unwatchers) {
@@ -77,7 +70,6 @@ function App() {
     setCloseOldDuplicates(await closeOldDuplicatesItem.getValue())
     setCloseOldDuplicatesMatchLevel(await closeOldDuplicatesMatchLevelItem.getValue())
     setLanguage(await languageItem.getValue())
-    setStatistics(await statisticsItem.getValue())
   })
 
   const updateSetting = async <T,>(
@@ -92,30 +84,6 @@ function App() {
       apply(await item.getValue())
       alert(t('settingsUpdateFailed'))
     }
-  }
-
-  const handleReset = async () => {
-    if (!confirm(t('confirmResetStatistics'))) {
-      return
-    }
-    try {
-      await resetStatistics()
-    } catch {
-      alert(t('statisticsResetFailed'))
-    }
-  }
-
-  const lastMergeLabel = () => {
-    const value = statistics().lastMergeTime
-    const currentLocale = locale()
-    if (value === null || currentLocale === null) {
-      return '-'
-    }
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) {
-      return '-'
-    }
-    return formatRelativeTime(date, new Date(), currentLocale)
   }
 
   return (
@@ -264,25 +232,6 @@ function App() {
               <option value='ja'>日本語</option>
             </select>
           </label>
-        </section>
-
-        <section class='stats'>
-          <div class='stats-head'>
-            <h2 class='section-label'>{t('statisticsTitle')}</h2>
-            <button class='reset' type='button' onClick={() => void handleReset()}>
-              {t('resetStatistics')}
-            </button>
-          </div>
-          <dl class='stats-grid'>
-            <div class='stat'>
-              <dt class='stat-label'>{t('mergedTabsLabel')}</dt>
-              <dd class='stat-value'>{statistics().mergedTabs}</dd>
-            </div>
-            <div class='stat'>
-              <dt class='stat-label'>{t('lastMergeTimeLabel')}</dt>
-              <dd class='stat-value'>{lastMergeLabel()}</dd>
-            </div>
-          </dl>
         </section>
       </div>
     </Show>

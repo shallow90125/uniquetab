@@ -21,9 +21,8 @@ Pinned tabs are usually the apps you keep open all day — mail, calendar, chat,
 ## Features
 
 - **Merge into pinned tabs (on by default).** Close tabs whose URL duplicates a pinned tab.
-- **Close old duplicate tabs (off by default).** Close older tabs whose URL duplicates the one you opened. This matches up to the fragment by default, and pinned tabs are never closed.
+- **Close old duplicate tabs (off by default).** Close older tabs whose URL duplicates the one you opened. This matches up to the query string by default, and pinned tabs are never closed.
 - **Advanced settings.** Each option has its own URL matching level in the popup.
-- **Statistics.** See how many duplicate tabs have been merged and when the last merge happened. You can reset the counter whenever you like.
 - **English and Japanese.** The UI follows your browser's language by default, and you can switch it from the popup.
 - **Cross-browser.** Works on Chrome and Firefox.
 
@@ -33,4 +32,4 @@ Pinned tabs are usually the apps you keep open all day — mail, calendar, chat,
 2. Pin the tabs you want to keep unique.
 3. That's it — open links as usual. Any new tab that matches a pinned URL is automatically merged into the existing one.
 
-Open the toolbar popup to turn each option on or off, adjust URL matching, change the language, or view your stats.
+Open the toolbar popup to turn each option on or off, adjust URL matching, or change the language.

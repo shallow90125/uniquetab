@@ -8,9 +8,6 @@
   "closeOldDuplicatesTitle": {
     "message": "Close old duplicate tabs"
   },
-  "confirmResetStatistics": {
-    "message": "Reset statistics?"
-  },
   "extDescription": {
     "message": "Prevents opening multiple tabs with the same URL as a pinned tab"
   },
@@ -22,9 +19,6 @@
   },
   "languageTitle": {
     "message": "Language"
-  },
-  "lastMergeTimeLabel": {
-    "message": "Last merged"
   },
   "matchLevelFragment": {
     "message": "Fragment"
@@ -47,23 +41,11 @@
   "mergeIntoPinnedTitle": {
     "message": "Merge into pinned tabs"
   },
-  "mergedTabsLabel": {
-    "message": "Merged tabs"
-  },
   "popupSubtitle": {
     "message": "Prevent duplicate tabs"
   },
-  "resetStatistics": {
-    "message": "Reset statistics"
-  },
   "settingsUpdateFailed": {
     "message": "Failed to update settings"
-  },
-  "statisticsResetFailed": {
-    "message": "Failed to reset statistics"
-  },
-  "statisticsTitle": {
-    "message": "Statistics"
   },
   "version": {
     "message": "Version $VERSION$",
