@@ -24,7 +24,7 @@
     "message": "Language"
   },
   "lastMergeTimeLabel": {
-    "message": "Last merged:"
+    "message": "Last merged"
   },
   "matchLevelFragment": {
     "message": "Fragment"
@@ -48,7 +48,7 @@
     "message": "Merge into pinned tabs"
   },
   "mergedTabsLabel": {
-    "message": "Merged tabs:"
+    "message": "Merged tabs"
   },
   "popupSubtitle": {
     "message": "Prevent duplicate tabs"

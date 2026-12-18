@@ -27,6 +27,13 @@ const MATCH_LEVEL_MESSAGES: Record<MatchLevel, string> = {
 
 const MATCH_LEVELS: MatchLevel[] = ['origin', 'path', 'query', 'fragment']
 
+const URL_SAMPLE: Record<MatchLevel, string> = {
+  fragment: '#intro',
+  origin: 'https://example.com',
+  path: '/docs',
+  query: '?v=2',
+}
+
 function App() {
   const [mergeIntoPinned, setMergeIntoPinned] = createSignal(true)
   const [pinnedMatchLevel, setPinnedMatchLevel] = createSignal<MatchLevel>('query')
@@ -113,36 +120,40 @@ function App() {
 
   return (
     <Show when={messages()}>
-      <div class='container'>
-        <header>
-          <h1>{t('extName')}</h1>
-          <p class='subtitle'>{t('popupSubtitle')}</p>
+      <div class='popup'>
+        <header class='masthead'>
+          <div>
+            <h1 class='brand'>{t('extName')}</h1>
+            <p class='tagline'>{t('popupSubtitle')}</p>
+          </div>
+          <p class='version'>
+            {formatMessage(messages() ?? {}, 'version', [browser.runtime.getManifest().version])}
+          </p>
         </header>
 
-        <main>
-          <div class='setting-item'>
-            <div class='setting-info'>
-              <h2>{t('mergeIntoPinnedTitle')}</h2>
-              <p class='description'>{t('mergeIntoPinnedDescription')}</p>
-            </div>
-            <label class='toggle-switch'>
-              <input
-                type='checkbox'
-                checked={mergeIntoPinned()}
-                onChange={(event) =>
-                  void updateSetting(
-                    mergeIntoPinnedItem,
-                    (value) => setMergeIntoPinned(value),
-                    event.currentTarget.checked
-                  )
-                }
-              />
-              <span class='slider' />
-            </label>
-          </div>
-          <details class='advanced' classList={{ disabled: !mergeIntoPinned() }}>
+        <section class='feature'>
+          <label class='feature-head'>
+            <span class='feature-text'>
+              <span class='feature-title'>{t('mergeIntoPinnedTitle')}</span>
+              <span class='feature-description'>{t('mergeIntoPinnedDescription')}</span>
+            </span>
+            <input
+              class='switch'
+              type='checkbox'
+              role='switch'
+              checked={mergeIntoPinned()}
+              onChange={(event) =>
+                void updateSetting(
+                  mergeIntoPinnedItem,
+                  (value) => setMergeIntoPinned(value),
+                  event.currentTarget.checked
+                )
+              }
+            />
+          </label>
+          <details class='advanced' classList={{ inactive: !mergeIntoPinned() }}>
             <summary>{t('advancedSettings')}</summary>
-            <label class='advanced-item'>
+            <label class='match-level'>
               <span>{t('matchLevelLabel')}</span>
               <select
                 class='select'
@@ -161,31 +172,45 @@ function App() {
                 </For>
               </select>
             </label>
+            <p class='url-sample' aria-hidden='true'>
+              <For each={MATCH_LEVELS}>
+                {(level, index) => (
+                  <span
+                    classList={{
+                      compared: index() <= MATCH_LEVELS.indexOf(pinnedMatchLevel()),
+                    }}
+                  >
+                    {URL_SAMPLE[level]}
+                  </span>
+                )}
+              </For>
+            </p>
           </details>
+        </section>
 
-          <div class='setting-item'>
-            <div class='setting-info'>
-              <h2>{t('closeOldDuplicatesTitle')}</h2>
-              <p class='description'>{t('closeOldDuplicatesDescription')}</p>
-            </div>
-            <label class='toggle-switch'>
-              <input
-                type='checkbox'
-                checked={closeOldDuplicates()}
-                onChange={(event) =>
-                  void updateSetting(
-                    closeOldDuplicatesItem,
-                    (value) => setCloseOldDuplicates(value),
-                    event.currentTarget.checked
-                  )
-                }
-              />
-              <span class='slider' />
-            </label>
-          </div>
-          <details class='advanced' classList={{ disabled: !closeOldDuplicates() }}>
+        <section class='feature'>
+          <label class='feature-head'>
+            <span class='feature-text'>
+              <span class='feature-title'>{t('closeOldDuplicatesTitle')}</span>
+              <span class='feature-description'>{t('closeOldDuplicatesDescription')}</span>
+            </span>
+            <input
+              class='switch'
+              type='checkbox'
+              role='switch'
+              checked={closeOldDuplicates()}
+              onChange={(event) =>
+                void updateSetting(
+                  closeOldDuplicatesItem,
+                  (value) => setCloseOldDuplicates(value),
+                  event.currentTarget.checked
+                )
+              }
+            />
+          </label>
+          <details class='advanced' classList={{ inactive: !closeOldDuplicates() }}>
             <summary>{t('advancedSettings')}</summary>
-            <label class='advanced-item'>
+            <label class='match-level'>
               <span>{t('matchLevelLabel')}</span>
               <select
                 class='select'
@@ -204,12 +229,25 @@ function App() {
                 </For>
               </select>
             </label>
+            <p class='url-sample' aria-hidden='true'>
+              <For each={MATCH_LEVELS}>
+                {(level, index) => (
+                  <span
+                    classList={{
+                      compared: index() <= MATCH_LEVELS.indexOf(closeOldDuplicatesMatchLevel()),
+                    }}
+                  >
+                    {URL_SAMPLE[level]}
+                  </span>
+                )}
+              </For>
+            </p>
           </details>
+        </section>
 
-          <div class='setting-item'>
-            <div class='setting-info'>
-              <h2>{t('languageTitle')}</h2>
-            </div>
+        <section class='preference'>
+          <label class='preference-row'>
+            <span class='feature-title'>{t('languageTitle')}</span>
             <select
               class='select'
               value={language() ?? 'auto'}
@@ -225,31 +263,27 @@ function App() {
               <option value='en'>English</option>
               <option value='ja'>日本語</option>
             </select>
-          </div>
+          </label>
+        </section>
 
-          <div class='divider' />
-
-          <div class='statistics'>
-            <h3>{t('statisticsTitle')}</h3>
-            <div class='stat-item'>
-              <span class='stat-label'>{t('mergedTabsLabel')}</span>
-              <span class='stat-value'>{statistics().mergedTabs}</span>
-            </div>
-            <div class='stat-item'>
-              <span class='stat-label'>{t('lastMergeTimeLabel')}</span>
-              <span class='stat-value'>{lastMergeLabel()}</span>
-            </div>
-            <button class='reset-btn' type='button' onClick={() => void handleReset()}>
+        <section class='stats'>
+          <div class='stats-head'>
+            <h2 class='section-label'>{t('statisticsTitle')}</h2>
+            <button class='reset' type='button' onClick={() => void handleReset()}>
               {t('resetStatistics')}
             </button>
           </div>
-        </main>
-
-        <footer>
-          <p class='version'>
-            {formatMessage(messages() ?? {}, 'version', [browser.runtime.getManifest().version])}
-          </p>
-        </footer>
+          <dl class='stats-grid'>
+            <div class='stat'>
+              <dt class='stat-label'>{t('mergedTabsLabel')}</dt>
+              <dd class='stat-value'>{statistics().mergedTabs}</dd>
+            </div>
+            <div class='stat'>
+              <dt class='stat-label'>{t('lastMergeTimeLabel')}</dt>
+              <dd class='stat-value'>{lastMergeLabel()}</dd>
+            </div>
+          </dl>
+        </section>
       </div>
     </Show>
   )
