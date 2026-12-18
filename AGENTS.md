@@ -37,7 +37,8 @@ Domain logic lives in `lib/`, one function per file:
 - `lib/tab/` — the core flow (`processTabUrl`), tab operations (`switchToPinnedTab`, `removeTab`, `closeOldDuplicateTabs`) and processing decisions
 - `lib/pinned/` — pinned tab cache (`createPinnedTabCache`)
 - `lib/url/` — URL normalization and classification (`normalizeUrl`, `toPathKey`, `isMergeableUrl`)
-- `lib/settings/` — `wxt/utils/storage` items (`sync:enabled`, `sync:closeOldDuplicates`, `sync:statistics`) and statistics updates
+- `lib/settings/` — `wxt/utils/storage` items (`sync:enabled`, `sync:closeOldDuplicates`, `sync:language`, `sync:statistics`) and statistics updates
+- `lib/i18n/` — locale resolution, message loading and formatting for the popup
 - `lib/async/` — serial queue, retry, timeout and delay helpers
 - `lib/time/` — relative time formatting
 
@@ -49,7 +50,8 @@ The extension supports English (default) and Japanese via the WebExtension i18n 
 
 - Messages live in `public/_locales/{en,ja}/messages.json`. `default_locale` is `en`
 - The manifest uses `__MSG_*__` placeholders (`wxt.config.ts`)
-- UI text is read with `browser.i18n.getMessage`; locale-dependent formatting takes the locale from `browser.i18n.getUILanguage()`
+- The manifest follows the browser language. The popup lets users pick `auto` (browser language), `en` or `ja`, stored in `sync:language`. Because `browser.i18n.getMessage` cannot switch locales, the popup fetches `_locales/<locale>/messages.json` (`loadMessages`) and formats it with `formatMessage`, which follows the WebExtension placeholder rules
+- Locale-dependent formatting (e.g. `formatRelativeTime`) takes the resolved locale (`resolveLocale`)
 - When adding a message, add it to every locale. `tests/locales.test.ts` fails if the keys differ
 
 The README is written in English with a Japanese translation (`README.ja.md`). Keep both in sync.

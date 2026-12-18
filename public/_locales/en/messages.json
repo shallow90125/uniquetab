@@ -20,6 +20,12 @@
   "extName": {
     "message": "UniqueTab"
   },
+  "languageAuto": {
+    "message": "Browser default"
+  },
+  "languageTitle": {
+    "message": "Language"
+  },
   "lastMergeTimeLabel": {
     "message": "Last merged:"
   },

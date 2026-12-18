@@ -25,7 +25,7 @@ Pinned tabs are usually the apps you keep open all day — mail, calendar, chat,
 - **On/off toggle.** Turn duplicate prevention on or off at any time from the popup.
 - **Close old duplicate tabs (optional).** When enabled, opening a page closes older unpinned tabs showing the same page. Query strings and `#fragment` are ignored for this comparison. Pinned tabs are never closed.
 - **Statistics.** See how many duplicate tabs have been merged and when the last merge happened. You can reset the counter whenever you like.
-- **English and Japanese.** The UI follows your browser's language.
+- **English and Japanese.** The UI follows your browser's language by default, and you can switch it from the popup.
 - **Cross-browser.** Works on Chrome and Firefox.
 
 ## Usage
@@ -34,4 +34,4 @@ Pinned tabs are usually the apps you keep open all day — mail, calendar, chat,
 2. Pin the tabs you want to keep unique.
 3. That's it — open links as usual. Any new tab that matches a pinned URL is automatically merged into the existing one.
 
-Open the toolbar popup to toggle the extension, enable closing old duplicates, or view your stats.
+Open the toolbar popup to toggle the extension, enable closing old duplicates, change the language, or view your stats.

@@ -1,14 +1,11 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-type Message = {
-  message: string
-  placeholders?: Record<string, { content: string }>
-}
+import type { Messages } from '@/lib/i18n/types'
 
 const localesDir = resolve(import.meta.dirname, '../public/_locales')
 
-const readMessages = (locale: string): Record<string, Message> =>
+const readMessages = (locale: string): Messages =>
   JSON.parse(readFileSync(resolve(localesDir, locale, 'messages.json'), 'utf8'))
 
 const locales = readdirSync(localesDir)

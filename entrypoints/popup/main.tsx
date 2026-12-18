@@ -8,6 +8,4 @@ if (!root) {
   throw new Error('root element not found')
 }
 
-document.documentElement.lang = browser.i18n.getUILanguage()
-
 render(() => <App />, root)
