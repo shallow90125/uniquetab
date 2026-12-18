@@ -2,9 +2,9 @@ import { defineConfig } from 'wxt'
 
 export default defineConfig({
   manifest: {
-    action: { default_title: 'UniqueTab' },
-    description: 'ピン留めされたタブと同一 URL のタブが複数開かれることを防ぐブラウザ拡張機能',
-    name: 'UniqueTab',
+    default_locale: 'en',
+    description: '__MSG_extDescription__',
+    name: '__MSG_extName__',
     permissions: ['tabs', 'storage'],
   },
   modules: ['@wxt-dev/module-solid'],

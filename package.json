@@ -2,7 +2,7 @@
   "name": "uniquetab",
   "version": "2.0.0",
   "private": true,
-  "description": "ピン留めされたタブと同一 URL のタブが複数開かれることを防ぐブラウザ拡張機能",
+  "description": "Browser extension that prevents opening multiple tabs with the same URL as a pinned tab",
   "type": "module",
   "scripts": {
     "dev": "wxt",
