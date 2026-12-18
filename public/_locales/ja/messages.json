@@ -42,10 +42,10 @@
     "message": "クエリまで"
   },
   "mergeIntoPinnedDescription": {
-    "message": "固定タブのURLと重複するタブを閉じます"
+    "message": "ピン留めタブのURLと重複するタブを閉じます"
   },
   "mergeIntoPinnedTitle": {
-    "message": "固定タブに統合"
+    "message": "ピン留めタブに統合"
   },
   "mergedTabsLabel": {
     "message": "統合されたタブ数:"
