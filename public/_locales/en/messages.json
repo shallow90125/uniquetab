@@ -1,18 +1,15 @@
 {
+  "advancedSettings": {
+    "message": "Advanced settings"
+  },
   "closeOldDuplicatesDescription": {
-    "message": "When a tab with the same page (ignoring query and #) opens, close the older one"
+    "message": "Close older tabs whose URL duplicates the one you opened"
   },
   "closeOldDuplicatesTitle": {
     "message": "Close old duplicate tabs"
   },
   "confirmResetStatistics": {
     "message": "Reset statistics?"
-  },
-  "enabledDescription": {
-    "message": "Prevent duplicate URLs of pinned tabs"
-  },
-  "enabledTitle": {
-    "message": "Enable extension"
   },
   "extDescription": {
     "message": "Prevents opening multiple tabs with the same URL as a pinned tab"
@@ -28,6 +25,27 @@
   },
   "lastMergeTimeLabel": {
     "message": "Last merged:"
+  },
+  "matchLevelFragment": {
+    "message": "Fragment"
+  },
+  "matchLevelLabel": {
+    "message": "Compare URLs up to"
+  },
+  "matchLevelOrigin": {
+    "message": "Origin"
+  },
+  "matchLevelPath": {
+    "message": "Path"
+  },
+  "matchLevelQuery": {
+    "message": "Query string"
+  },
+  "mergeIntoPinnedDescription": {
+    "message": "Close tabs whose URL duplicates a pinned tab"
+  },
+  "mergeIntoPinnedTitle": {
+    "message": "Merge into pinned tabs"
   },
   "mergedTabsLabel": {
     "message": "Merged tabs:"

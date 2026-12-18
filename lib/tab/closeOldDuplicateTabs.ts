@@ -2,19 +2,27 @@ import type { ResultAsync } from 'neverthrow'
 import { ResultAsync as ResultAsyncImpl } from 'neverthrow'
 import { browser } from 'wxt/browser'
 
-import { toPathKey } from '../url/toPathKey'
+import { toMatchKey } from '../url/toMatchKey'
+import type { MatchLevel } from '../url/types'
 import { removeTab } from './removeTab'
 import type { TabOpError } from './types'
 
-export function closeOldDuplicateTabs(tabId: number, url: string): ResultAsync<number, TabOpError> {
-  const key = toPathKey(url)
+export function closeOldDuplicateTabs(
+  tabId: number,
+  url: string,
+  level: MatchLevel
+): ResultAsync<number, TabOpError> {
+  const key = toMatchKey(url, level)
   return ResultAsyncImpl.fromPromise(
     browser.tabs.query({ pinned: false }),
     (): TabOpError => 'unknown'
   )
     .andThen((tabs) => {
       const targetIds = tabs.flatMap(({ id, url: tabUrl }) =>
-        id !== undefined && id !== tabId && tabUrl !== undefined && toPathKey(tabUrl) === key
+        id !== undefined &&
+        id !== tabId &&
+        tabUrl !== undefined &&
+        toMatchKey(tabUrl, level) === key
           ? [id]
           : []
       )
@@ -42,12 +50,37 @@ if (import.meta.vitest) {
       vi.restoreAllMocks()
     })
 
+    it.each([
+      ['origin', 'https://example.com/other', true],
+      ['path', 'https://example.com/path?b=2', true],
+      ['query', 'https://example.com/path?a=1#y', true],
+      ['query', 'https://example.com/path?b=2', false],
+      ['fragment', 'https://example.com/path?a=1#x', true],
+      ['fragment', 'https://example.com/path?a=1#y', false],
+    ] as const)(
+      'at the %s level, opening %s closes the old tab: %s',
+      async (level, url, closes) => {
+        const oldTabId = await createTab('https://example.com/path?a=1#x', false)
+        const newTabId = await createTab(url, false)
+        const removeSpy = mockRemove()
+
+        const result = await closeOldDuplicateTabs(newTabId, url, level)
+
+        expect(result._unsafeUnwrap()).toBe(closes ? 1 : 0)
+        expect(removeSpy).toHaveBeenCalledTimes(closes ? 1 : 0)
+        expect(removeSpy).not.toHaveBeenCalledWith(newTabId)
+        if (closes) {
+          expect(removeSpy).toHaveBeenCalledWith(oldTabId)
+        }
+      }
+    )
+
     it('closes existing tabs with the same path ignoring query and hash', async () => {
       const oldTabId = await createTab('https://example.com/path?a=1#x', false)
       const newTabId = await createTab('https://example.com/path?b=2', false)
       const removeSpy = mockRemove()
 
-      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path?b=2')
+      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path?b=2', 'path')
 
       expect(result._unsafeUnwrap()).toBe(1)
       expect(removeSpy).toHaveBeenCalledWith(oldTabId)
@@ -59,7 +92,7 @@ if (import.meta.vitest) {
       const newTabId = await createTab('https://example.com/path', false)
       const removeSpy = mockRemove()
 
-      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path')
+      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path', 'path')
 
       expect(result._unsafeUnwrap()).toBe(0)
       expect(removeSpy).not.toHaveBeenCalled()
@@ -70,7 +103,7 @@ if (import.meta.vitest) {
       const newTabId = await createTab('https://example.com/path', false)
       const removeSpy = mockRemove()
 
-      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path')
+      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path', 'path')
 
       expect(result._unsafeUnwrap()).toBe(0)
       expect(removeSpy).not.toHaveBeenCalled()
@@ -82,7 +115,7 @@ if (import.meta.vitest) {
       const newTabId = await createTab('https://example.com/path', false)
       const removeSpy = mockRemove()
 
-      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path')
+      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path', 'path')
 
       expect(result._unsafeUnwrap()).toBe(2)
       expect(removeSpy).toHaveBeenCalledWith(a)
@@ -94,7 +127,7 @@ if (import.meta.vitest) {
       const newTabId = await createTab('https://example.com/path', false)
       vi.spyOn(fakeBrowser.tabs, 'remove').mockRejectedValue(new Error('permission denied'))
 
-      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path')
+      const result = await closeOldDuplicateTabs(newTabId, 'https://example.com/path', 'path')
 
       expect(result._unsafeUnwrap()).toBe(0)
     })
@@ -102,7 +135,7 @@ if (import.meta.vitest) {
     it('returns err when querying tabs fails', async () => {
       vi.spyOn(fakeBrowser.tabs, 'query').mockRejectedValue(new Error('boom'))
 
-      const result = await closeOldDuplicateTabs(1, 'https://example.com/path')
+      const result = await closeOldDuplicateTabs(1, 'https://example.com/path', 'path')
 
       expect(result._unsafeUnwrapErr()).toBe('unknown')
     })

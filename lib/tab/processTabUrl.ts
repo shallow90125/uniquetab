@@ -2,16 +2,19 @@ import type { SerialQueue } from '../async/createSerialQueue'
 import type { PinnedTabCache } from '../pinned/types'
 import { incrementMergedStats } from '../settings/incrementMergedStats'
 import { isMergeableUrl } from '../url/isMergeableUrl'
+import type { MatchLevel } from '../url/types'
 import { closeOldDuplicateTabs } from './closeOldDuplicateTabs'
 import type { ProcessingTabs } from './createProcessingTabs'
 import { switchToPinnedTab } from './switchToPinnedTab'
 
 export type ProcessTabUrlDeps = {
   cache: PinnedTabCache
+  closeOldDuplicatesMatchLevel: () => Promise<MatchLevel>
   enqueueStats: SerialQueue
   isCloseOldDuplicatesEnabled: () => Promise<boolean>
-  isEnabled: () => Promise<boolean>
+  isMergeIntoPinnedEnabled: () => Promise<boolean>
   now: () => Date
+  pinnedMatchLevel: () => Promise<MatchLevel>
   processingTabs: ProcessingTabs
 }
 
@@ -31,25 +34,31 @@ export async function processTabUrl(
   try {
     await deps.cache.whenReady()
 
-    if (!(await deps.isEnabled())) {
-      return
-    }
-
-    const pinned = deps.cache.findByUrl(url, { excludeTabId: tabId, preferWindowId: windowId })
-    if (pinned === null) {
-      if (!(await deps.isCloseOldDuplicatesEnabled())) {
+    if (await deps.isMergeIntoPinnedEnabled()) {
+      const pinned = deps.cache.findByUrl(url, {
+        excludeTabId: tabId,
+        matchLevel: await deps.pinnedMatchLevel(),
+        preferWindowId: windowId,
+      })
+      if (pinned !== null) {
+        const result = await switchToPinnedTab(pinned.id, tabId)
+        if (result.isOk()) {
+          await deps.enqueueStats(() => incrementMergedStats(deps.now()))
+        }
         return
       }
-      const closed = await closeOldDuplicateTabs(tabId, url)
-      const count = closed.unwrapOr(0)
-      for (let i = 0; i < count; i++) {
-        await deps.enqueueStats(() => incrementMergedStats(deps.now()))
-      }
-      return
     }
 
-    const result = await switchToPinnedTab(pinned.id, tabId)
-    if (result.isOk()) {
+    if (!(await deps.isCloseOldDuplicatesEnabled())) {
+      return
+    }
+    const closed = await closeOldDuplicateTabs(
+      tabId,
+      url,
+      await deps.closeOldDuplicatesMatchLevel()
+    )
+    const count = closed.unwrapOr(0)
+    for (let i = 0; i < count; i++) {
       await deps.enqueueStats(() => incrementMergedStats(deps.now()))
     }
   } catch {
@@ -77,10 +86,12 @@ if (import.meta.vitest) {
 
   const makeDeps = (overrides: Partial<ProcessTabUrlDeps>): ProcessTabUrlDeps => ({
     cache: createPinnedTabCache(),
+    closeOldDuplicatesMatchLevel: () => Promise.resolve('fragment'),
     enqueueStats: createSerialQueue(),
     isCloseOldDuplicatesEnabled: () => Promise.resolve(false),
-    isEnabled: () => Promise.resolve(true),
+    isMergeIntoPinnedEnabled: () => Promise.resolve(true),
     now: () => NOW,
+    pinnedMatchLevel: () => Promise.resolve('query'),
     processingTabs: createProcessingTabs(),
     ...overrides,
   })
@@ -95,7 +106,7 @@ if (import.meta.vitest) {
       vi.restoreAllMocks()
     })
 
-    it('enabled: removes the tab and increments statistics when a pinned tab has the same URL', async () => {
+    it('removes the tab and increments statistics when a pinned tab has the same URL', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = mockRemove()
       const deps = makeDeps({})
@@ -108,10 +119,10 @@ if (import.meta.vitest) {
       expect(await mergedTabs()).toBe(1)
     })
 
-    it('disabled: no-op (statistics unchanged)', async () => {
+    it('does not merge into pinned tabs when that is turned off', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = mockRemove()
-      const deps = makeDeps({ isEnabled: () => Promise.resolve(false) })
+      const deps = makeDeps({ isMergeIntoPinnedEnabled: () => Promise.resolve(false) })
       await deps.cache.whenReady()
 
       await processTabUrl(deps, pinned.id + 1000, 'https://example.com/', pinned.windowId)
@@ -119,6 +130,25 @@ if (import.meta.vitest) {
       expect(removeSpy).not.toHaveBeenCalled()
       expect(await mergedTabs()).toBe(0)
     })
+
+    it.each([
+      ['query', false],
+      ['path', true],
+    ] as const)(
+      'matches pinned tabs at the configured %s level (merges: %s)',
+      async (level, merges) => {
+        const pinned = await createPinned('https://example.com/a?x=1')
+        const removeSpy = mockRemove()
+        const deps = makeDeps({ pinnedMatchLevel: () => Promise.resolve(level) })
+        await deps.cache.whenReady()
+
+        const newTabId = pinned.id + 1000
+        await processTabUrl(deps, newTabId, 'https://example.com/a?x=2', pinned.windowId)
+
+        expect(removeSpy).toHaveBeenCalledTimes(merges ? 1 : 0)
+        expect(await mergedTabs()).toBe(merges ? 1 : 0)
+      }
+    )
 
     it('excludes the tab itself (never merges with itself)', async () => {
       const pinned = await createPinned('https://example.com/')
@@ -192,7 +222,10 @@ if (import.meta.vitest) {
         const oldTab = await createTab('https://example.com/path?a=1')
         const newTab = await createTab('https://example.com/path?b=2')
         const removeSpy = mockRemove()
-        const deps = makeDeps({ isCloseOldDuplicatesEnabled: () => Promise.resolve(true) })
+        const deps = makeDeps({
+          closeOldDuplicatesMatchLevel: () => Promise.resolve('path'),
+          isCloseOldDuplicatesEnabled: () => Promise.resolve(true),
+        })
         await deps.cache.whenReady()
 
         await processTabUrl(deps, newTab.id, 'https://example.com/path?b=2', newTab.windowId)
@@ -215,19 +248,40 @@ if (import.meta.vitest) {
         expect(await mergedTabs()).toBe(0)
       })
 
-      it('does not close when the extension is disabled', async () => {
-        await createTab('https://example.com/path?a=1')
-        const newTab = await createTab('https://example.com/path?b=2')
+      it.each([
+        ['https://example.com/path#a', true],
+        ['https://example.com/path#b', false],
+      ])('matches at the fragment level by default: opening %s closes: %s', async (url, closes) => {
+        const oldTab = await createTab('https://example.com/path#a')
+        const newTab = await createTab(url)
+        const removeSpy = mockRemove()
+        const deps = makeDeps({ isCloseOldDuplicatesEnabled: () => Promise.resolve(true) })
+        await deps.cache.whenReady()
+
+        await processTabUrl(deps, newTab.id, url, newTab.windowId)
+
+        expect(removeSpy).toHaveBeenCalledTimes(closes ? 1 : 0)
+        if (closes) {
+          expect(removeSpy).toHaveBeenCalledWith(oldTab.id)
+        }
+      })
+
+      it('closes old tabs even when merging into pinned tabs is turned off', async () => {
+        await createPinned('https://example.com/path')
+        const oldTab = await createTab('https://example.com/path')
+        const newTab = await createTab('https://example.com/path')
         const removeSpy = mockRemove()
         const deps = makeDeps({
           isCloseOldDuplicatesEnabled: () => Promise.resolve(true),
-          isEnabled: () => Promise.resolve(false),
+          isMergeIntoPinnedEnabled: () => Promise.resolve(false),
         })
         await deps.cache.whenReady()
 
-        await processTabUrl(deps, newTab.id, 'https://example.com/path?b=2', newTab.windowId)
+        await processTabUrl(deps, newTab.id, 'https://example.com/path', newTab.windowId)
 
-        expect(removeSpy).not.toHaveBeenCalled()
+        expect(removeSpy).toHaveBeenCalledWith(oldTab.id)
+        expect(removeSpy).not.toHaveBeenCalledWith(newTab.id)
+        expect(await mergedTabs()).toBe(1)
       })
 
       it('prefers merging into a matching pinned tab and does not close old tabs', async () => {

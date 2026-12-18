@@ -3,7 +3,6 @@ import { ResultAsync as ResultAsyncImpl } from 'neverthrow'
 import { browser } from 'wxt/browser'
 
 import type { TabOpError } from '../tab/types'
-import { normalizeUrl } from '../url/normalizeUrl'
 import type { PinnedTabEntry } from './types'
 
 export function collectPinnedTabs(): ResultAsync<PinnedTabEntry[], TabOpError> {
@@ -17,7 +16,7 @@ export function collectPinnedTabs(): ResultAsync<PinnedTabEntry[], TabOpError> {
       if (id === undefined || windowId === undefined || url === undefined) {
         continue
       }
-      entries.push({ id, normalizedUrl: normalizeUrl(url), title, url, windowId })
+      entries.push({ id, title, url, windowId })
     }
     return entries
   })
@@ -28,7 +27,7 @@ if (import.meta.vitest) {
   const { fakeBrowser } = await import('wxt/testing')
 
   describe('collectPinnedTabs', () => {
-    it('returns only pinned tabs with normalized URLs', async () => {
+    it('returns only pinned tabs', async () => {
       await fakeBrowser.windows.create({ focused: true })
       await fakeBrowser.tabs.create({ pinned: true, url: 'http://www.example.com/' })
       await fakeBrowser.tabs.create({ pinned: false, url: 'https://other.com/' })
@@ -36,9 +35,8 @@ if (import.meta.vitest) {
       const result = await collectPinnedTabs()
       expect(result.isOk()).toBe(true)
       const entries = result._unsafeUnwrap()
-      expect(entries).toHaveLength(1)
-      expect(entries[0]?.url).toBe('http://www.example.com/')
-      expect(entries[0]?.normalizedUrl).toBe('https://example.com/')
+      expect(entries).toEqual([expect.objectContaining({ url: 'http://www.example.com/' })])
+      expect(entries[0]).not.toHaveProperty('normalizedUrl')
     })
 
     it('excludes pinned tabs without a url', async () => {

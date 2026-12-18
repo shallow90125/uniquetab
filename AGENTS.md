@@ -4,7 +4,7 @@ This file provides guidance to coding agents (Claude Code, Codex, etc.) when wor
 
 ## Project Overview
 
-UniqueTab is a browser extension that prevents multiple tabs with the same URL as a pinned tab. When a duplicate opens, it closes the new tab and focuses the existing pinned tab. Optionally, it also closes older unpinned tabs showing the same page (query string and `#fragment` ignored).
+UniqueTab is a browser extension that prevents multiple tabs with the same URL as a pinned tab. When a duplicate opens, it closes the new tab and focuses the existing pinned tab. Optionally, it also closes older unpinned tabs whose URL duplicates the opened one. Each feature can be turned on or off independently, and each has a configurable URL match level (`origin` / `path` / `query` / `fragment`; defaults: `query` for pinned tabs, `fragment` for old tabs).
 
 The extension is built with **WXT + SolidJS** and supports Chrome and Firefox. The original Vanilla JS implementation (v1) was removed in commit `c931764`; check the git history if you need it as a reference.
 
@@ -36,8 +36,8 @@ Domain logic lives in `lib/`, one function per file:
 - `lib/background/` — event wiring (`registerTabListeners`)
 - `lib/tab/` — the core flow (`processTabUrl`), tab operations (`switchToPinnedTab`, `removeTab`, `closeOldDuplicateTabs`) and processing decisions
 - `lib/pinned/` — pinned tab cache (`createPinnedTabCache`)
-- `lib/url/` — URL normalization and classification (`normalizeUrl`, `toPathKey`, `isMergeableUrl`)
-- `lib/settings/` — `wxt/utils/storage` items (`sync:enabled`, `sync:closeOldDuplicates`, `sync:language`, `sync:statistics`) and statistics updates
+- `lib/url/` — URL comparison keys per match level (`toMatchKey`) and classification (`isMergeableUrl`)
+- `lib/settings/` — `wxt/utils/storage` items (`sync:enabled` = merge into pinned tabs, kept from v1 for compatibility, `sync:pinnedMatchLevel`, `sync:closeOldDuplicates`, `sync:closeOldDuplicatesMatchLevel`, `sync:language`, `sync:statistics`) and statistics updates
 - `lib/i18n/` — locale resolution, message loading and formatting for the popup
 - `lib/async/` — serial queue, retry, timeout and delay helpers
 - `lib/time/` — relative time formatting

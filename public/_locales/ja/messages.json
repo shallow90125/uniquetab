@@ -1,18 +1,15 @@
 {
+  "advancedSettings": {
+    "message": "高度な設定"
+  },
   "closeOldDuplicatesDescription": {
-    "message": "同じページ (クエリと # を除く) のタブが開かれたら古い方を閉じます"
+    "message": "開いたURLと重複する古いタブを閉じます"
   },
   "closeOldDuplicatesTitle": {
     "message": "古い重複タブを閉じる"
   },
   "confirmResetStatistics": {
     "message": "統計情報をリセットしますか?"
-  },
-  "enabledDescription": {
-    "message": "ピン留めされたタブの URL 重複を防ぎます"
-  },
-  "enabledTitle": {
-    "message": "拡張機能を有効化"
   },
   "extDescription": {
     "message": "ピン留めされたタブと同一 URL のタブが複数開かれることを防ぎます"
@@ -28,6 +25,27 @@
   },
   "lastMergeTimeLabel": {
     "message": "最終統合時刻:"
+  },
+  "matchLevelFragment": {
+    "message": "フラグメントまで"
+  },
+  "matchLevelLabel": {
+    "message": "URL の一致判定"
+  },
+  "matchLevelOrigin": {
+    "message": "オリジンまで"
+  },
+  "matchLevelPath": {
+    "message": "パスまで"
+  },
+  "matchLevelQuery": {
+    "message": "クエリまで"
+  },
+  "mergeIntoPinnedDescription": {
+    "message": "固定タブのURLと重複するタブを閉じます"
+  },
+  "mergeIntoPinnedTitle": {
+    "message": "固定タブに統合"
   },
   "mergedTabsLabel": {
     "message": "統合されたタブ数:"

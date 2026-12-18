@@ -1,22 +1,38 @@
 import './App.css'
-import { Show, createEffect, createResource, createSignal, onCleanup, onMount } from 'solid-js'
+import { For, Show, createEffect, createResource, createSignal, onCleanup, onMount } from 'solid-js'
+import type { WxtStorageItem } from 'wxt/utils/storage'
 
 import { formatMessage } from '@/lib/i18n/formatMessage'
 import { loadMessages } from '@/lib/i18n/loadMessages'
 import { resolveLocale } from '@/lib/i18n/resolveLocale'
 import type { Language } from '@/lib/i18n/types'
 import { closeOldDuplicatesItem } from '@/lib/settings/closeOldDuplicatesItem'
-import { enabledItem } from '@/lib/settings/enabledItem'
+import { closeOldDuplicatesMatchLevelItem } from '@/lib/settings/closeOldDuplicatesMatchLevelItem'
 import { languageItem } from '@/lib/settings/languageItem'
+import { mergeIntoPinnedItem } from '@/lib/settings/mergeIntoPinnedItem'
+import { pinnedMatchLevelItem } from '@/lib/settings/pinnedMatchLevelItem'
 import { resetStatistics } from '@/lib/settings/resetStatistics'
 import { statisticsItem } from '@/lib/settings/statisticsItem'
 import { DEFAULT_STATISTICS } from '@/lib/settings/types'
 import type { Statistics } from '@/lib/settings/types'
 import { formatRelativeTime } from '@/lib/time/formatRelativeTime'
+import type { MatchLevel } from '@/lib/url/types'
+
+const MATCH_LEVEL_MESSAGES: Record<MatchLevel, string> = {
+  fragment: 'matchLevelFragment',
+  origin: 'matchLevelOrigin',
+  path: 'matchLevelPath',
+  query: 'matchLevelQuery',
+}
+
+const MATCH_LEVELS: MatchLevel[] = ['origin', 'path', 'query', 'fragment']
 
 function App() {
-  const [enabled, setEnabled] = createSignal(true)
+  const [mergeIntoPinned, setMergeIntoPinned] = createSignal(true)
+  const [pinnedMatchLevel, setPinnedMatchLevel] = createSignal<MatchLevel>('query')
   const [closeOldDuplicates, setCloseOldDuplicates] = createSignal(false)
+  const [closeOldDuplicatesMatchLevel, setCloseOldDuplicatesMatchLevel] =
+    createSignal<MatchLevel>('fragment')
   const [language, setLanguage] = createSignal<Language | null>(null)
   const [statistics, setStatistics] = createSignal<Statistics>(DEFAULT_STATISTICS)
 
@@ -34,52 +50,39 @@ function App() {
     }
   })
 
-  const unwatchEnabled = enabledItem.watch((value) => setEnabled(value))
-  const unwatchCloseOldDuplicates = closeOldDuplicatesItem.watch((value) =>
-    setCloseOldDuplicates(value)
-  )
-  const unwatchLanguage = languageItem.watch((value) => setLanguage(value))
-  const unwatchStatistics = statisticsItem.watch((value) => setStatistics(value))
+  const unwatchers = [
+    mergeIntoPinnedItem.watch((value) => setMergeIntoPinned(value)),
+    pinnedMatchLevelItem.watch((value) => setPinnedMatchLevel(value)),
+    closeOldDuplicatesItem.watch((value) => setCloseOldDuplicates(value)),
+    closeOldDuplicatesMatchLevelItem.watch((value) => setCloseOldDuplicatesMatchLevel(value)),
+    languageItem.watch((value) => setLanguage(value)),
+    statisticsItem.watch((value) => setStatistics(value)),
+  ]
   onCleanup(() => {
-    unwatchEnabled()
-    unwatchCloseOldDuplicates()
-    unwatchLanguage()
-    unwatchStatistics()
+    for (const unwatch of unwatchers) {
+      unwatch()
+    }
   })
 
   onMount(async () => {
-    setEnabled(await enabledItem.getValue())
+    setMergeIntoPinned(await mergeIntoPinnedItem.getValue())
+    setPinnedMatchLevel(await pinnedMatchLevelItem.getValue())
     setCloseOldDuplicates(await closeOldDuplicatesItem.getValue())
+    setCloseOldDuplicatesMatchLevel(await closeOldDuplicatesMatchLevelItem.getValue())
     setLanguage(await languageItem.getValue())
     setStatistics(await statisticsItem.getValue())
   })
 
-  const handleToggle = async (next: boolean) => {
-    setEnabled(next)
+  const updateSetting = async <T,>(
+    item: WxtStorageItem<T, Record<string, unknown>>,
+    apply: (value: T) => void,
+    next: T
+  ) => {
+    apply(next)
     try {
-      await enabledItem.setValue(next)
+      await item.setValue(next)
     } catch {
-      setEnabled(await enabledItem.getValue())
-      alert(t('settingsUpdateFailed'))
-    }
-  }
-
-  const handleCloseOldDuplicatesToggle = async (next: boolean) => {
-    setCloseOldDuplicates(next)
-    try {
-      await closeOldDuplicatesItem.setValue(next)
-    } catch {
-      setCloseOldDuplicates(await closeOldDuplicatesItem.getValue())
-      alert(t('settingsUpdateFailed'))
-    }
-  }
-
-  const handleLanguageChange = async (next: Language) => {
-    setLanguage(next)
-    try {
-      await languageItem.setValue(next)
-    } catch {
-      setLanguage(await languageItem.getValue())
+      apply(await item.getValue())
       alert(t('settingsUpdateFailed'))
     }
   }
@@ -119,20 +122,48 @@ function App() {
         <main>
           <div class='setting-item'>
             <div class='setting-info'>
-              <h2>{t('enabledTitle')}</h2>
-              <p class='description'>{t('enabledDescription')}</p>
+              <h2>{t('mergeIntoPinnedTitle')}</h2>
+              <p class='description'>{t('mergeIntoPinnedDescription')}</p>
             </div>
             <label class='toggle-switch'>
               <input
                 type='checkbox'
-                checked={enabled()}
-                onChange={(event) => void handleToggle(event.currentTarget.checked)}
+                checked={mergeIntoPinned()}
+                onChange={(event) =>
+                  void updateSetting(
+                    mergeIntoPinnedItem,
+                    (value) => setMergeIntoPinned(value),
+                    event.currentTarget.checked
+                  )
+                }
               />
               <span class='slider' />
             </label>
           </div>
+          <details class='advanced' classList={{ disabled: !mergeIntoPinned() }}>
+            <summary>{t('advancedSettings')}</summary>
+            <label class='advanced-item'>
+              <span>{t('matchLevelLabel')}</span>
+              <select
+                class='select'
+                value={pinnedMatchLevel()}
+                disabled={!mergeIntoPinned()}
+                onChange={(event) =>
+                  void updateSetting(
+                    pinnedMatchLevelItem,
+                    (value) => setPinnedMatchLevel(value),
+                    event.currentTarget.value as MatchLevel
+                  )
+                }
+              >
+                <For each={MATCH_LEVELS}>
+                  {(level) => <option value={level}>{t(MATCH_LEVEL_MESSAGES[level])}</option>}
+                </For>
+              </select>
+            </label>
+          </details>
 
-          <div class='setting-item' classList={{ disabled: !enabled() }}>
+          <div class='setting-item'>
             <div class='setting-info'>
               <h2>{t('closeOldDuplicatesTitle')}</h2>
               <p class='description'>{t('closeOldDuplicatesDescription')}</p>
@@ -141,23 +172,54 @@ function App() {
               <input
                 type='checkbox'
                 checked={closeOldDuplicates()}
-                disabled={!enabled()}
                 onChange={(event) =>
-                  void handleCloseOldDuplicatesToggle(event.currentTarget.checked)
+                  void updateSetting(
+                    closeOldDuplicatesItem,
+                    (value) => setCloseOldDuplicates(value),
+                    event.currentTarget.checked
+                  )
                 }
               />
               <span class='slider' />
             </label>
           </div>
+          <details class='advanced' classList={{ disabled: !closeOldDuplicates() }}>
+            <summary>{t('advancedSettings')}</summary>
+            <label class='advanced-item'>
+              <span>{t('matchLevelLabel')}</span>
+              <select
+                class='select'
+                value={closeOldDuplicatesMatchLevel()}
+                disabled={!closeOldDuplicates()}
+                onChange={(event) =>
+                  void updateSetting(
+                    closeOldDuplicatesMatchLevelItem,
+                    (value) => setCloseOldDuplicatesMatchLevel(value),
+                    event.currentTarget.value as MatchLevel
+                  )
+                }
+              >
+                <For each={MATCH_LEVELS}>
+                  {(level) => <option value={level}>{t(MATCH_LEVEL_MESSAGES[level])}</option>}
+                </For>
+              </select>
+            </label>
+          </details>
 
           <div class='setting-item'>
             <div class='setting-info'>
               <h2>{t('languageTitle')}</h2>
             </div>
             <select
-              class='language-select'
+              class='select'
               value={language() ?? 'auto'}
-              onChange={(event) => void handleLanguageChange(event.currentTarget.value as Language)}
+              onChange={(event) =>
+                void updateSetting(
+                  languageItem,
+                  (value) => setLanguage(value),
+                  event.currentTarget.value as Language
+                )
+              }
             >
               <option value='auto'>{t('languageAuto')}</option>
               <option value='en'>English</option>

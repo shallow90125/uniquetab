@@ -71,10 +71,12 @@ if (import.meta.vitest) {
 
   const makeDeps = (overrides: Partial<ProcessTabUrlDeps>): ProcessTabUrlDeps => ({
     cache: createPinnedTabCache(),
+    closeOldDuplicatesMatchLevel: () => Promise.resolve('fragment'),
     enqueueStats: createSerialQueue(),
     isCloseOldDuplicatesEnabled: () => Promise.resolve(false),
-    isEnabled: () => Promise.resolve(true),
+    isMergeIntoPinnedEnabled: () => Promise.resolve(true),
     now: () => NOW,
+    pinnedMatchLevel: () => Promise.resolve('query'),
     processingTabs: createProcessingTabs(),
     ...overrides,
   })
@@ -166,10 +168,10 @@ if (import.meta.vitest) {
       expect(refreshSpy).toHaveBeenCalled()
     })
 
-    it('does not merge when disabled', async () => {
+    it('does not merge when merging into pinned tabs is turned off', async () => {
       const pinned = await createPinned('https://example.com/')
       const removeSpy = vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
-      const deps = makeDeps({ isEnabled: () => Promise.resolve(false) })
+      const deps = makeDeps({ isMergeIntoPinnedEnabled: () => Promise.resolve(false) })
       const { listeners, target } = setupTarget()
       registerTabListeners(target, deps)
       await deps.cache.whenReady()
@@ -191,7 +193,10 @@ if (import.meta.vitest) {
       const movingTab = await fakeBrowser.tabs.create({ url: 'https://example.com/other' })
       const movingTabId = movingTab.id ?? -1
       const removeSpy = vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
-      const deps = makeDeps({ isCloseOldDuplicatesEnabled: () => Promise.resolve(true) })
+      const deps = makeDeps({
+        closeOldDuplicatesMatchLevel: () => Promise.resolve('path'),
+        isCloseOldDuplicatesEnabled: () => Promise.resolve(true),
+      })
       const { listeners, target } = setupTarget()
       registerTabListeners(target, deps)
       await deps.cache.whenReady()

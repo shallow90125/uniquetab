@@ -1,36 +1,19 @@
 import type { TabSnapshot } from '../tab/types'
-import { normalizeUrl } from '../url/normalizeUrl'
+import { toMatchKey } from '../url/toMatchKey'
 import { collectPinnedTabs } from './collectPinnedTabs'
 import type { FindByUrlOptions, PinnedTabCache, PinnedTabEntry } from './types'
-
-function removeTabFromMap(map: Map<string, PinnedTabEntry[]>, tabId: number): void {
-  for (const [key, entries] of map) {
-    const filtered = entries.filter((entry) => entry.id !== tabId)
-    if (filtered.length === 0) {
-      map.delete(key)
-    } else if (filtered.length !== entries.length) {
-      map.set(key, filtered)
-    }
-  }
-}
-
-function addEntryToMap(map: Map<string, PinnedTabEntry[]>, entry: PinnedTabEntry): void {
-  const list = map.get(entry.normalizedUrl) ?? []
-  list.push(entry)
-  map.set(entry.normalizedUrl, list)
-}
 
 function toEntry(tab: TabSnapshot): PinnedTabEntry | null {
   const { id, title, url, windowId } = tab
   if (id === undefined || windowId === undefined || url === undefined) {
     return null
   }
-  return { id, normalizedUrl: normalizeUrl(url), title, url, windowId }
+  return { id, title, url, windowId }
 }
 
 export function createPinnedTabCache(): PinnedTabCache {
-  let cache = new Map<string, PinnedTabEntry[]>()
-  let pendingOps: Array<(map: Map<string, PinnedTabEntry[]>) => void> | null = null
+  let cache = new Map<number, PinnedTabEntry>()
+  let pendingOps: Array<(map: Map<number, PinnedTabEntry>) => void> | null = null
   let refreshChain: Promise<void> = Promise.resolve()
 
   const doRefresh = async (): Promise<void> => {
@@ -39,18 +22,9 @@ export function createPinnedTabCache(): PinnedTabCache {
     const buffered = pendingOps
     pendingOps = null
 
-    if (result.isErr()) {
-      for (const op of buffered) {
-        op(cache)
-      }
-      return
+    if (result.isOk()) {
+      cache = new Map(result.value.map((entry) => [entry.id, entry]))
     }
-
-    const next = new Map<string, PinnedTabEntry[]>()
-    for (const entry of result.value) {
-      addEntryToMap(next, entry)
-    }
-    cache = next
 
     for (const op of buffered) {
       op(cache)
@@ -64,7 +38,7 @@ export function createPinnedTabCache(): PinnedTabCache {
 
   const ready = refresh()
 
-  const runOrBuffer = (op: (map: Map<string, PinnedTabEntry[]>) => void): void => {
+  const runOrBuffer = (op: (map: Map<number, PinnedTabEntry>) => void): void => {
     if (pendingOps) {
       pendingOps.push(op)
       return
@@ -75,13 +49,11 @@ export function createPinnedTabCache(): PinnedTabCache {
   const applyUpsert = (tab: TabSnapshot): void => {
     runOrBuffer((map) => {
       if (tab.id !== undefined) {
-        removeTabFromMap(map, tab.id)
+        map.delete(tab.id)
       }
-      if (tab.pinned) {
-        const entry = toEntry(tab)
-        if (entry !== null) {
-          addEntryToMap(map, entry)
-        }
+      const entry = tab.pinned ? toEntry(tab) : null
+      if (entry !== null) {
+        map.set(entry.id, entry)
       }
     })
   }
@@ -92,21 +64,18 @@ export function createPinnedTabCache(): PinnedTabCache {
     },
     applyTabRemoved: (tabId) => {
       runOrBuffer((map) => {
-        removeTabFromMap(map, tabId)
+        map.delete(tabId)
       })
     },
     applyTabUpdated: (_tabId, _changeInfo, tab) => {
       applyUpsert(tab)
     },
     findByUrl: (url, options: FindByUrlOptions) => {
-      const entries = cache.get(normalizeUrl(url))
-      if (entries === undefined || entries.length === 0) {
-        return null
-      }
-      const candidates = entries.filter((entry) => entry.id !== options.excludeTabId)
-      if (candidates.length === 0) {
-        return null
-      }
+      const key = toMatchKey(url, options.matchLevel)
+      const candidates = [...cache.values()].filter(
+        (entry) =>
+          entry.id !== options.excludeTabId && toMatchKey(entry.url, options.matchLevel) === key
+      )
       const preferred = candidates.find((entry) => entry.windowId === options.preferWindowId)
       return preferred ?? candidates[0] ?? null
     },
@@ -126,6 +95,7 @@ if (import.meta.vitest) {
 
   const opts = (overrides: Partial<FindByUrlOptions>): FindByUrlOptions => ({
     excludeTabId: -1,
+    matchLevel: 'query',
     preferWindowId: -1,
     ...overrides,
   })
@@ -153,6 +123,26 @@ if (import.meta.vitest) {
       const found = cache.findByUrl('https://example.com', opts({}))
       expect(found?.id).toBe(1)
     })
+
+    it.each([
+      ['origin', 'https://example.com/other?y=2#b', true],
+      ['path', 'https://example.com/path?y=2#b', true],
+      ['path', 'https://example.com/other', false],
+      ['query', 'https://example.com/path?x=1#b', true],
+      ['query', 'https://example.com/path?y=2', false],
+      ['fragment', 'https://example.com/path?x=1#a', true],
+      ['fragment', 'https://example.com/path?x=1#b', false],
+    ] as const)(
+      'at the %s level, finding %s returns a match: %s',
+      async (matchLevel, url, found) => {
+        const cache = createPinnedTabCache()
+        await cache.whenReady()
+        cache.applyTabCreated(
+          makeTab({ id: 1, pinned: true, url: 'https://example.com/path?x=1#a', windowId: 10 })
+        )
+        expect(cache.findByUrl(url, opts({ matchLevel }))?.id ?? null).toBe(found ? 1 : null)
+      }
+    )
 
     it('excludes the tab itself with excludeTabId', async () => {
       const cache = createPinnedTabCache()

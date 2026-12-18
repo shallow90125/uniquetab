@@ -1,8 +1,8 @@
 import type { TabChangeInfo, TabSnapshot } from '../tab/types'
+import type { MatchLevel } from '../url/types'
 
 export type PinnedTabEntry = {
   id: number
-  normalizedUrl: string
   title: string | undefined
   url: string
   windowId: number
@@ -10,6 +10,7 @@ export type PinnedTabEntry = {
 
 export type FindByUrlOptions = {
   excludeTabId: number
+  matchLevel: MatchLevel
   preferWindowId: number
 }
 
