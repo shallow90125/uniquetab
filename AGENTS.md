@@ -1,55 +1,74 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents (Claude Code, Codex, etc.) when working with code in this repository.
 
-## プロジェクト概要
+## Project Overview
 
-UniqueTab は、ピン留め (またはブックマーク) されたサイトと同一 URL のタブが複数開かれることを防ぐブラウザ拡張機能。新しく開かれた重複タブを閉じ、既存のタブにフォーカスを移す。
+UniqueTab is a browser extension that prevents multiple tabs with the same URL as a pinned tab. When a duplicate opens, it closes the new tab and focuses the existing pinned tab. Optionally, it also closes older unpinned tabs showing the same page (query string and `#fragment` ignored).
 
-このディレクトリ (`v2`) は **WXT + SolidJS による作り直し版**。機能ロジックは未移植で、現状は WXT-Solid スターターテンプレートの状態。プロダクト仕様とリファレンス実装は `v1/` (旧 Vanilla JS / Manifest V3 版) にある。
+The extension is built with **WXT + SolidJS** and supports Chrome and Firefox. The original Vanilla JS implementation (v1) was removed in commit `c931764`; check the git history if you need it as a reference.
 
-## コマンド
+## Commands
 
-パッケージマネージャは **Bun** (`bun.lock`)。`bunfig.toml` で依存は公開から 7 日経過したものだけインストールされる設定。
+The package manager is **pnpm** (`pnpm-lock.yaml`).
 
-- `bun run dev` — 開発サーバ (Chrome)。`bun run dev:firefox` で Firefox
-- `bun run build` — 本番ビルド。`bun run build:firefox` で Firefox
-- `bun run zip` — 配布用 zip 生成 (`zip:firefox` あり)
-- `bun run compile` — `tsc --noEmit` による型チェック
-- `vp check` / `vp check --fix` — 整形・lint・型検査をまとめて実行
-- `vp lint` / `vp fmt` — lint (Oxlint) / 整形 (Oxfmt) を個別に実行
-- `vp test run` — テスト一括実行 (Vitest)。単一テストは `vp test run <path>`、ウォッチは `vp test`
+- `pnpm dev` — dev server (Chrome). `pnpm dev:firefox` for Firefox
+- `pnpm build` — production build. `pnpm build:firefox` for Firefox
+- `pnpm zip` — create a distributable zip (`zip:firefox` also available)
+- `pnpm compile` — type check with `tsc --noEmit`
+- `vp check` / `vp check --fix` — format, lint and type check at once
+- `vp lint` / `vp fmt` — run lint (Oxlint) / format (Oxfmt) individually
+- `vp test run` — run all tests (Vitest). `vp test run <path>` for a single file, `vp test` for watch mode
 
-コミット時は `.vite-hooks/pre-commit` の `vp staged` が、ステージ済みファイルに `vp check --fix` を実行する。
+On commit, `vp staged` in `.vite-hooks/pre-commit` runs `vp check --fix` on staged files.
 
-## アーキテクチャ
+## Architecture
 
-### v2 (WXT + SolidJS)
+WXT follows file-based conventions. Each entry under `entrypoints/` is an execution context:
 
-WXT のファイルベース規約に従う。`entrypoints/` 配下が各実行コンテキストのエントリ:
+- `entrypoints/background.ts` — `defineBackground()`. The service worker. A thin layer that only wires dependencies into `registerTabListeners`
+- `entrypoints/popup/` — the SolidJS popup UI (`main.tsx` is the entry, `App.tsx` the body)
 
-- `entrypoints/background.ts` — `defineBackground()`。Service Worker。タブ監視・重複判定の中核ロジックがここに入る予定
-- `entrypoints/content.ts` — `defineContentScript()`。`matches` で対象 URL を指定
-- `entrypoints/popup/` — SolidJS 製のポップアップ UI (`main.tsx` がエントリ、`App.tsx` が本体)
+WXT auto-generates the `browser` global, types and the manifest, so `browser.runtime` etc. can be used without imports. The manifest is generated from `wxt.config.ts` and each entrypoint (there is no hand-written manifest.json). Static assets go in `public/`, bundled assets in `assets/`.
 
-WXT が `browser` グローバル・型・manifest を自動生成するため、`browser.runtime` 等は import 不要で使える。manifest は `wxt.config.ts` と各 entrypoint の定義から生成される (手書きの manifest.json は無い)。静的アセットは `public/`、バンドル対象アセットは `assets/`。
+Domain logic lives in `lib/`, one function per file:
 
-### v1 (リファレンス実装 / 旧版)
+- `lib/background/` — event wiring (`registerTabListeners`)
+- `lib/tab/` — the core flow (`processTabUrl`), tab operations (`switchToPinnedTab`, `removeTab`, `closeOldDuplicateTabs`) and processing decisions
+- `lib/pinned/` — pinned tab cache (`createPinnedTabCache`)
+- `lib/url/` — URL normalization and classification (`normalizeUrl`, `toPathKey`, `isMergeableUrl`)
+- `lib/settings/` — `wxt/utils/storage` items (`sync:enabled`, `sync:closeOldDuplicates`, `sync:statistics`) and statistics updates
+- `lib/async/` — serial queue, retry, timeout and delay helpers
+- `lib/time/` — relative time formatting
 
-`v1/` は Manifest V3 + Vanilla JS の完成済み実装。lint/fmt の対象外 (`ignorePatterns`)。サービス層アーキテクチャを採用:
+Performance target: merging a duplicate tab should complete within 100 ms.
 
-- `services/TabManager.js` — タブ管理・統合の統合サービス。`processingTabs` で処理中タブの二重処理を防止、リトライ機構あり
-- `services/PinnedTabService.js` — ピン留めタブ判定 (キャッシュ機構付き)
-- `services/BookmarkService.js` — ブックマーク URL 判定
-- `services/SettingsService.js` — `chrome.storage.sync` による設定永続化・統計
+## Internationalization
 
-v2 で機能を実装する際は、これらの判定ロジック・パフォーマンス要件 (タブ統合 < 100ms 等) を踏襲する。仕様の詳細は `v1/.kiro/specs/unique-tab-extension/` (requirements / design / tasks) を参照。
+The extension supports English (default) and Japanese via the WebExtension i18n API.
 
-## コードスタイル
+- Messages live in `public/_locales/{en,ja}/messages.json`. `default_locale` is `en`
+- The manifest uses `__MSG_*__` placeholders (`wxt.config.ts`)
+- UI text is read with `browser.i18n.getMessage`; locale-dependent formatting takes the locale from `browser.i18n.getUILanguage()`
+- When adding a message, add it to every locale. `tests/locales.test.ts` fails if the keys differ
 
-Vite+ (Oxlint + Oxfmt) で統一し、設定は `vite.config.ts` に集約。`fmt`: スペース 2 インデント / シングルクォート / セミコロン無し / trailing comma es5。`lint`: correctness カテゴリを error、`sort-imports` / `sort-keys` / `sort-vars` を強制 (import・オブジェクトキー・変数宣言はアルファベット順)。型認識リント (typeAware / typeCheck) 有効。
+The README is written in English with a Japanese translation (`README.ja.md`). Keep both in sync.
 
-TypeScript の JSX は SolidJS 用 (`jsxImportSource: "solid-js"`、`jsx: "preserve"`)。
+## Code Style
+
+Formatting and linting are unified by Vite+ (Oxlint + Oxfmt), configured in `vite.config.ts`. `fmt`: 2-space indent / single quotes / no semicolons / trailing comma es5. `lint`: correctness category as error, `sort-imports` / `sort-keys` / `sort-vars` enforced (imports, object keys and variable declarations in alphabetical order). Type-aware linting (typeAware / typeCheck) is enabled.
+
+TypeScript JSX targets SolidJS (`jsxImportSource: "solid-js"`, `jsx: "preserve"`).
+
+Conventions:
+
+- Do not write code comments
+- One function per file, named after the function
+- Unit tests are in-source (`if (import.meta.vitest) { ... }`) in the same file; `import.meta.vitest` is stripped from production bundles
+- Test names are written in English
+- No classes; prefer functions and algebraic data types
+- Use `neverthrow` for functions returning a `Result`
+- Tests use `fakeBrowser` from `wxt/testing`, which is reset before each test (`tests/setup.ts`)
 
 <!--VITE PLUS START-->
 
