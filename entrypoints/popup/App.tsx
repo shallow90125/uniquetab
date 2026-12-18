@@ -37,7 +37,7 @@ function App() {
       await enabledItem.setValue(next)
     } catch {
       setEnabled(await enabledItem.getValue())
-      alert('設定の更新に失敗しました')
+      alert(browser.i18n.getMessage('settingsUpdateFailed'))
     }
   }
 
@@ -47,18 +47,18 @@ function App() {
       await closeOldDuplicatesItem.setValue(next)
     } catch {
       setCloseOldDuplicates(await closeOldDuplicatesItem.getValue())
-      alert('設定の更新に失敗しました')
+      alert(browser.i18n.getMessage('settingsUpdateFailed'))
     }
   }
 
   const handleReset = async () => {
-    if (!confirm('統計情報をリセットしますか?')) {
+    if (!confirm(browser.i18n.getMessage('confirmResetStatistics'))) {
       return
     }
     try {
       await resetStatistics()
     } catch {
-      alert('統計情報のリセットに失敗しました')
+      alert(browser.i18n.getMessage('statisticsResetFailed'))
     }
   }
 
@@ -71,21 +71,21 @@ function App() {
     if (Number.isNaN(date.getTime())) {
       return '-'
     }
-    return formatRelativeTime(date, new Date())
+    return formatRelativeTime(date, new Date(), browser.i18n.getUILanguage())
   }
 
   return (
     <div class='container'>
       <header>
-        <h1>UniqueTab</h1>
-        <p class='subtitle'>タブの重複を防止</p>
+        <h1>{browser.i18n.getMessage('extName')}</h1>
+        <p class='subtitle'>{browser.i18n.getMessage('popupSubtitle')}</p>
       </header>
 
       <main>
         <div class='setting-item'>
           <div class='setting-info'>
-            <h2>拡張機能を有効化</h2>
-            <p class='description'>ピン留めされたタブの URL 重複を防ぎます</p>
+            <h2>{browser.i18n.getMessage('enabledTitle')}</h2>
+            <p class='description'>{browser.i18n.getMessage('enabledDescription')}</p>
           </div>
           <label class='toggle-switch'>
             <input
@@ -99,10 +99,8 @@ function App() {
 
         <div class='setting-item' classList={{ disabled: !enabled() }}>
           <div class='setting-info'>
-            <h2>古い重複タブを閉じる</h2>
-            <p class='description'>
-              同じページ (クエリと # を除く) のタブが開かれたら古い方を閉じます
-            </p>
+            <h2>{browser.i18n.getMessage('closeOldDuplicatesTitle')}</h2>
+            <p class='description'>{browser.i18n.getMessage('closeOldDuplicatesDescription')}</p>
           </div>
           <label class='toggle-switch'>
             <input
@@ -118,23 +116,25 @@ function App() {
         <div class='divider' />
 
         <div class='statistics'>
-          <h3>統計情報</h3>
+          <h3>{browser.i18n.getMessage('statisticsTitle')}</h3>
           <div class='stat-item'>
-            <span class='stat-label'>統合されたタブ数:</span>
+            <span class='stat-label'>{browser.i18n.getMessage('mergedTabsLabel')}</span>
             <span class='stat-value'>{statistics().mergedTabs}</span>
           </div>
           <div class='stat-item'>
-            <span class='stat-label'>最終統合時刻:</span>
+            <span class='stat-label'>{browser.i18n.getMessage('lastMergeTimeLabel')}</span>
             <span class='stat-value'>{lastMergeLabel()}</span>
           </div>
           <button class='reset-btn' type='button' onClick={() => void handleReset()}>
-            統計をリセット
+            {browser.i18n.getMessage('resetStatistics')}
           </button>
         </div>
       </main>
 
       <footer>
-        <p class='version'>Version 2.0.0</p>
+        <p class='version'>
+          {browser.i18n.getMessage('version', browser.runtime.getManifest().version)}
+        </p>
       </footer>
     </div>
   )

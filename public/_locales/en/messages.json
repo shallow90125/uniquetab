@@ -1,0 +1,52 @@
+{
+  "closeOldDuplicatesDescription": {
+    "message": "When a tab with the same page (ignoring query and #) opens, close the older one"
+  },
+  "closeOldDuplicatesTitle": {
+    "message": "Close old duplicate tabs"
+  },
+  "confirmResetStatistics": {
+    "message": "Reset statistics?"
+  },
+  "enabledDescription": {
+    "message": "Prevent duplicate URLs of pinned tabs"
+  },
+  "enabledTitle": {
+    "message": "Enable extension"
+  },
+  "extDescription": {
+    "message": "Prevents opening multiple tabs with the same URL as a pinned tab"
+  },
+  "extName": {
+    "message": "UniqueTab"
+  },
+  "lastMergeTimeLabel": {
+    "message": "Last merged:"
+  },
+  "mergedTabsLabel": {
+    "message": "Merged tabs:"
+  },
+  "popupSubtitle": {
+    "message": "Prevent duplicate tabs"
+  },
+  "resetStatistics": {
+    "message": "Reset statistics"
+  },
+  "settingsUpdateFailed": {
+    "message": "Failed to update settings"
+  },
+  "statisticsResetFailed": {
+    "message": "Failed to reset statistics"
+  },
+  "statisticsTitle": {
+    "message": "Statistics"
+  },
+  "version": {
+    "message": "Version $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  }
+}
