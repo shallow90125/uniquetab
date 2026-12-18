@@ -27,19 +27,19 @@
     "message": "最終統合時刻:"
   },
   "matchLevelFragment": {
-    "message": "フラグメントまで"
+    "message": "フラグメント"
   },
   "matchLevelLabel": {
     "message": "URL の一致判定"
   },
   "matchLevelOrigin": {
-    "message": "オリジンまで"
+    "message": "オリジン"
   },
   "matchLevelPath": {
-    "message": "パスまで"
+    "message": "パス"
   },
   "matchLevelQuery": {
-    "message": "クエリまで"
+    "message": "クエリ"
   },
   "mergeIntoPinnedDescription": {
     "message": "ピン留めタブのURLと重複するタブを閉じます"
