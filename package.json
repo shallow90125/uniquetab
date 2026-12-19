@@ -22,19 +22,19 @@
   },
   "dependencies": {
     "neverthrow": "^8.2.0",
-    "solid-js": "^1.9.11"
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
     "@wxt-dev/module-solid": "^1.1.4",
-    "happy-dom": "^20.9.0",
-    "typescript": "^5.9.3",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
-    "vite-plus": "1.5.0",
-    "vitest": "5.1.0",
-    "wxt": "^0.20.26"
+    "vite-plus": "1.10.0",
+    "vitest": "5.1.2",
+    "wxt": "^0.21.5"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
