@@ -31,6 +31,8 @@ WXT follows file-based conventions. Each entry under `entrypoints/` is an execut
 
 WXT auto-generates the `browser` global, types and the manifest, so `browser.runtime` etc. can be used without imports. The manifest is generated from `wxt.config.ts` and each entrypoint (there is no hand-written manifest.json). Static assets go in `public/`, bundled assets in `assets/`.
 
+`docs/` holds the GitHub Pages site: a single static `index.html` (English and Japanese, switched in-page) with no build step. Keep its copy in sync with the README.
+
 Domain logic lives in `lib/`, one function per file:
 
 - `lib/background/` — event wiring (`registerTabListeners`)

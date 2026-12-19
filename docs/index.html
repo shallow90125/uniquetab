@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UniqueTab — Every pinned tab, exactly once</title>
+    <meta
+      name="description"
+      content="A browser extension for Chrome and Firefox that closes duplicates of your pinned tabs and switches you to the pinned one instead."
+    />
+    <meta name="theme-color" content="#eef1ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141615" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="UniqueTab" />
+    <meta
+      property="og:description"
+      content="Closes duplicates of your pinned tabs and switches you to the pinned one instead."
+    />
+    <meta property="og:image" content="icon.png" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --chrome: #eef1ef;
+        --page: #fbfbfa;
+        --ink: #1d2321;
+        --muted: #5f6864;
+        --faint: #a9b0ad;
+        --hairline: #dde2df;
+        --tab: #e2e7e4;
+        --accent: #2e8b57;
+        --accent-ink: #ffffff;
+        --accent-soft: #e2f1e8;
+        --shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 24px 48px -24px rgb(29 35 33 / 0.28);
+        --font-display: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-sans:
+          system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP',
+          sans-serif;
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        --measure: 1080px;
+
+        color-scheme: light dark;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --chrome: #141615;
+          --page: #1b1d1c;
+          --ink: #eceeed;
+          --muted: #9aa29e;
+          --faint: #545b57;
+          --hairline: #2c302e;
+          --tab: #232624;
+          --accent: #5cc98a;
+          --accent-ink: #0f1a14;
+          --accent-soft: #1f3328;
+          --shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html[lang='en'] body [lang='ja'],
+      html[lang='ja'] body [lang='en'] {
+        display: none;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--ink);
+        background-color: var(--chrome);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      html[lang='ja'] body {
+        word-break: auto-phrase;
+        line-break: strict;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+        background-color: var(--tab);
+      }
+
+      .wrap {
+        width: min(100% - 40px, var(--measure));
+        margin-inline: auto;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding-block: 20px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 26px;
+        height: 26px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 14px;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        background-color: var(--tab);
+      }
+
+      .lang-switch button {
+        padding: 3px 11px;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .lang-switch button[aria-pressed='true'] {
+        background-color: var(--page);
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+      }
+
+      .github-link {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .github-link:hover {
+        color: var(--ink);
+      }
+
+      .hero {
+        padding-block: clamp(40px, 8vw, 96px) clamp(48px, 7vw, 88px);
+      }
+
+      .hero h1 {
+        max-width: 13ch;
+        font-family: var(--font-display);
+        font-size: clamp(44px, 8.4vw, 104px);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+      }
+
+      .hero h1 [lang='ja'] {
+        display: block;
+        max-width: none;
+        font-family: var(--font-sans);
+        font-size: 0.72em;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .hero h1 em {
+        display: inline-block;
+        font-style: normal;
+        color: var(--accent);
+      }
+
+      .hero-lede {
+        max-width: 34em;
+        margin-top: 24px;
+        font-size: clamp(17px, 1.8vw, 20px);
+        color: var(--muted);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+        margin-top: 32px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border-radius: 999px;
+        background-color: var(--ink);
+        color: var(--page);
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        transition: transform 0.15s ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+      }
+
+      .window {
+        margin-top: clamp(48px, 7vw, 80px);
+        border: 1px solid var(--hairline);
+        border-radius: 14px;
+        background-color: var(--page);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .tabstrip {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 46px;
+        padding: 0 12px;
+        background-color: var(--tab);
+        overflow: hidden;
+      }
+
+      .lights {
+        display: flex;
+        gap: 7px;
+        align-self: center;
+        margin-right: 10px;
+      }
+
+      .lights span {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background-color: var(--faint);
+        opacity: 0.6;
+      }
+
+      .tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9px 9px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .tab svg {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+      }
+
+      .tab-pinned {
+        justify-content: center;
+        width: 44px;
+        padding: 0;
+      }
+
+      .tab-mail {
+        position: relative;
+        animation: mail-tab 9s infinite;
+      }
+
+      .tab-mail::after {
+        content: '';
+        position: absolute;
+        inset: 6px 8px;
+        border-radius: 8px;
+        box-shadow: 0 0 0 2px var(--accent);
+        opacity: 0;
+        animation: mail-ring 9s infinite;
+      }
+
+      .tab-docs {
+        animation: docs-tab 9s infinite;
+      }
+
+      .tab-dup {
+        max-width: 0;
+        padding-inline: 0;
+        overflow: hidden;
+        opacity: 0;
+        animation: dup-tab 9s infinite;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .nav-dots {
+        display: flex;
+        gap: 14px;
+        color: var(--faint);
+        font-size: 15px;
+        line-height: 1;
+      }
+
+      .address {
+        position: relative;
+        flex: 1;
+        height: 32px;
+        border-radius: 999px;
+        background-color: var(--chrome);
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+
+      .address span {
+        position: absolute;
+        inset: 0 16px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--muted);
+        opacity: 0;
+      }
+
+      .address .url-docs {
+        animation: url-docs 9s infinite;
+      }
+
+      .address .url-dup {
+        animation: url-dup 9s infinite;
+      }
+
+      .address .url-mail {
+        animation: url-mail 9s infinite;
+      }
+
+      .address b {
+        font-weight: 400;
+        color: var(--ink);
+      }
+
+      .viewport {
+        position: relative;
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 28px;
+        min-height: 260px;
+        padding: 28px;
+      }
+
+      .sidebar-lines,
+      .content-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .sidebar-lines i,
+      .content-lines i {
+        display: block;
+        height: 10px;
+        border-radius: 5px;
+        background-color: var(--hairline);
+      }
+
+      .content-lines i:first-child {
+        width: 45%;
+        height: 18px;
+        margin-bottom: 8px;
+      }
+
+      .toast {
+        position: absolute;
+        right: 24px;
+        bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px 10px 12px;
+        border-radius: 10px;
+        background-color: var(--ink);
+        color: var(--page);
+        font-size: 14px;
+        opacity: 0;
+        transform: translateY(8px);
+        animation: toast 9s infinite;
+      }
+
+      .toast-mark {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background-color: var(--accent);
+        color: var(--accent-ink);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .window-caption {
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @keyframes dup-tab {
+        0%,
+        10% {
+          max-width: 0;
+          padding-inline: 0;
+          opacity: 0;
+          background-color: var(--page);
+          color: var(--ink);
+        }
+        17%,
+        44% {
+          max-width: 220px;
+          padding-inline: 14px;
+          opacity: 1;
+          background-color: var(--page);
+          color: var(--ink);
+        }
+        52%,
+        100% {
+          max-width: 0;
+          padding-inline: 0;
+          opacity: 0;
+          background-color: var(--page);
+          color: var(--ink);
+        }
+      }
+
+      @keyframes docs-tab {
+        0%,
+        10%,
+        92%,
+        100% {
+          background-color: var(--page);
+          color: var(--ink);
+        }
+        14%,
+        88% {
+          background-color: transparent;
+          color: var(--muted);
+        }
+      }
+
+      @keyframes mail-tab {
+        0%,
+        46%,
+        92%,
+        100% {
+          background-color: transparent;
+          color: var(--muted);
+        }
+        50%,
+        88% {
+          background-color: var(--page);
+          color: var(--accent);
+        }
+      }
+
+      @keyframes mail-ring {
+        0%,
+        48% {
+          opacity: 0;
+          transform: scale(1.5);
+        }
+        54% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        66%,
+        100% {
+          opacity: 0;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes url-docs {
+        0%,
+        10%,
+        92%,
+        100% {
+          opacity: 1;
+        }
+        13%,
+        89% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes url-dup {
+        0%,
+        12% {
+          opacity: 0;
+        }
+        16%,
+        45% {
+          opacity: 1;
+        }
+        49%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes url-mail {
+        0%,
+        47% {
+          opacity: 0;
+        }
+        51%,
+        88% {
+          opacity: 1;
+        }
+        91%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes toast {
+        0%,
+        52% {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        57%,
+        84% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        89%,
+        100% {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+
+      .sheet {
+        border-top: 1px solid var(--hairline);
+        background-color: var(--page);
+      }
+
+      .section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 24px 64px;
+        padding-block: clamp(56px, 8vw, 96px);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .section-label {
+        font-family: var(--font-display);
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+      }
+
+      .section-label [lang='ja'] {
+        font-family: var(--font-sans);
+        letter-spacing: -0.01em;
+      }
+
+      .section-intro {
+        margin-top: 12px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px;
+        list-style: none;
+        counter-reset: step;
+      }
+
+      .steps li {
+        counter-increment: step;
+      }
+
+      .steps li::before {
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        margin-bottom: 14px;
+        border-radius: 50%;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 15px;
+      }
+
+      .steps h3,
+      .feature h3,
+      .notes h3 {
+        font-size: 17px;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+
+      .steps p,
+      .feature p,
+      .notes p {
+        margin-top: 6px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+
+      .matcher-levels {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        border: 0;
+      }
+
+      .matcher-levels legend {
+        width: 100%;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .matcher-levels input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .matcher-levels label {
+        padding: 6px 14px;
+        border: 1px solid var(--hairline);
+        border-radius: 999px;
+        font-size: 14px;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .matcher-levels label:hover {
+        border-color: var(--faint);
+      }
+
+      .matcher-levels input:checked + label {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .matcher-levels input:focus-visible + label {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .url-display {
+        margin-top: 24px;
+        padding: 20px 22px;
+        border-radius: 12px;
+        background-color: var(--chrome);
+        font-family: var(--font-mono);
+        font-size: clamp(14px, 2.1vw, 22px);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .seg {
+        position: relative;
+        color: var(--ink);
+        transition: color 0.2s ease;
+      }
+
+      .seg-origin {
+        box-shadow: inset 0 -3px 0 var(--accent);
+      }
+
+      .matcher:has(#level-path:checked) .seg-path,
+      .matcher:has(#level-query:checked) .seg-path,
+      .matcher:has(#level-query:checked) .seg-query,
+      .matcher:has(#level-fragment:checked) .seg-path,
+      .matcher:has(#level-fragment:checked) .seg-query,
+      .matcher:has(#level-fragment:checked) .seg-fragment {
+        box-shadow: inset 0 -3px 0 var(--accent);
+      }
+
+      .matcher:has(#level-origin:checked) .seg-path,
+      .matcher:has(#level-origin:checked) .seg-query,
+      .matcher:has(#level-origin:checked) .seg-fragment,
+      .matcher:has(#level-path:checked) .seg-query,
+      .matcher:has(#level-path:checked) .seg-fragment,
+      .matcher:has(#level-query:checked) .seg-fragment {
+        color: var(--faint);
+      }
+
+      .level-notes p {
+        display: none;
+        margin-top: 14px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+
+      .matcher:has(#level-origin:checked) .level-notes .note-origin,
+      .matcher:has(#level-path:checked) .level-notes .note-path,
+      .matcher:has(#level-query:checked) .level-notes .note-query,
+      .matcher:has(#level-fragment:checked) .level-notes .note-fragment {
+        display: block;
+      }
+
+      .normalize {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px dashed var(--hairline);
+        list-style: none;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .normalize li::before {
+        content: '=';
+        margin-right: 8px;
+        font-family: var(--font-mono);
+        color: var(--accent);
+      }
+
+      .features {
+        display: grid;
+        gap: 14px;
+      }
+
+      .feature {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 24px;
+        align-items: start;
+        padding: 22px 24px;
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+      }
+
+      .feature-state {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .switch {
+        position: relative;
+        width: 34px;
+        height: 20px;
+        border-radius: 10px;
+        background-color: var(--hairline);
+      }
+
+      .switch::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+      }
+
+      .switch.on {
+        background-color: var(--accent);
+      }
+
+      .switch.on::after {
+        transform: translateX(14px);
+      }
+
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+        margin-top: 36px;
+      }
+
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px 24px;
+        padding-block: 32px 48px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .footer a {
+        text-decoration: none;
+      }
+
+      .footer a:hover {
+        color: var(--ink);
+      }
+
+      @media (max-width: 820px) {
+        .section {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .steps,
+        .notes {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+
+        .viewport {
+          grid-template-columns: minmax(0, 1fr);
+          min-height: 220px;
+        }
+
+        .sidebar-lines {
+          display: none;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .topbar .github-link {
+          display: none;
+        }
+
+        .tab-docs,
+        .nav-dots,
+        .lights {
+          display: none;
+        }
+
+        .feature {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .toast {
+          left: 16px;
+          right: 16px;
+          bottom: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tab-mail,
+        .tab-mail::after,
+        .tab-docs,
+        .tab-dup,
+        .address span,
+        .toast {
+          animation: none;
+        }
+
+        .tab-mail {
+          background-color: var(--page);
+          color: var(--accent);
+        }
+
+        .address .url-mail,
+        .toast {
+          opacity: 1;
+          transform: none;
+        }
+
+        .button,
+        .seg,
+        .matcher-levels label {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap topbar">
+      <a class="brand" href="./">
+        <img src="icon.png" alt="" width="26" height="26" />
+        UniqueTab
+      </a>
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 言語">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
+        </div>
+        <a class="github-link" href="https://github.com/shallow90125/uniquetab">GitHub</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="wrap hero">
+        <h1>
+          <span lang="en">Every pinned tab, <em>exactly once.</em></span>
+          <span lang="ja">ピン留めタブは、<em>いつもひとつ。</em></span>
+        </h1>
+        <p class="hero-lede">
+          <span lang="en"
+            >Open a link to a site you already have pinned, and UniqueTab closes the new tab and
+            takes you to the pinned one instead. For Chrome and Firefox.</span
+          >
+          <span lang="ja"
+            >ピン留め済みのサイトを新しいタブで開くと、UniqueTab
+            はそのタブを閉じて、既存のピン留めタブに切り替えます。Chrome と Firefox に対応。</span
+          >
+        </p>
+        <div class="hero-actions">
+          <a class="button" href="https://github.com/shallow90125/uniquetab">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+            <span lang="en">View on GitHub</span>
+            <span lang="ja">GitHub で見る</span>
+          </a>
+          <span>
+            <span lang="en">Free and open source · v1.0.0</span>
+            <span lang="ja">無料・オープンソース · v1.0.0</span>
+          </span>
+        </div>
+
+        <figure>
+          <div class="window" aria-hidden="true">
+            <div class="tabstrip">
+              <div class="lights"><span></span><span></span><span></span></div>
+              <div class="tab tab-pinned tab-mail">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" />
+                  <path d="M2.5 4.5 8 8.75l5.5-4.25" />
+                </svg>
+              </div>
+              <div class="tab tab-pinned">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="2" y="3" width="12" height="11" rx="1.5" />
+                  <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" />
+                </svg>
+              </div>
+              <div class="tab tab-pinned">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="tab tab-docs">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 1.75h5.5L12.25 4.5v9.75H4z" stroke-linejoin="round" />
+                  <path d="M6 7.5h4M6 10h4" />
+                </svg>
+                Project notes
+              </div>
+              <div class="tab tab-dup">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" />
+                  <path d="M2.5 4.5 8 8.75l5.5-4.25" />
+                </svg>
+                Inbox — Mail
+              </div>
+            </div>
+            <div class="toolbar">
+              <div class="nav-dots"><span>←</span><span>→</span><span>↻</span></div>
+              <div class="address">
+                <span class="url-docs">https://<b>notes.example.com/project</b></span>
+                <span class="url-dup">https://<b>mail.example.com/inbox</b></span>
+                <span class="url-mail">https://<b>mail.example.com/inbox</b></span>
+              </div>
+            </div>
+            <div class="viewport">
+              <div class="sidebar-lines">
+                <i style="width: 80%"></i><i style="width: 65%"></i><i style="width: 72%"></i
+                ><i style="width: 50%"></i>
+              </div>
+              <div class="content-lines">
+                <i></i><i style="width: 92%"></i><i style="width: 86%"></i><i style="width: 95%"></i
+                ><i style="width: 60%"></i>
+              </div>
+              <div class="toast">
+                <span class="toast-mark">✓</span>
+                <span lang="en">Switched to your pinned Mail tab</span>
+                <span lang="ja">ピン留めした Mail タブに切り替えました</span>
+              </div>
+            </div>
+          </div>
+          <figcaption class="window-caption">
+            <span lang="en"
+              >A link opens Mail in a new tab. UniqueTab closes it and focuses the pinned Mail
+              tab.</span
+            >
+            <span lang="ja"
+              >リンクから Mail が新しいタブで開くと、UniqueTab がそのタブを閉じてピン留めした Mail
+              タブを前面に出します。</span
+            >
+          </figcaption>
+        </figure>
+      </section>
+
+      <div class="sheet">
+        <section class="wrap section" aria-labelledby="how-heading">
+          <div>
+            <h2 class="section-label" id="how-heading">
+              <span lang="en">How it works</span>
+              <span lang="ja">仕組み</span>
+            </h2>
+            <p class="section-intro">
+              <span lang="en"
+                >Pinned tabs hold the apps you keep open all day. UniqueTab keeps each of them in
+                one place.</span
+              >
+              <span lang="ja"
+                >ピン留めタブには、一日中開いておくアプリを置くもの。UniqueTab はそれぞれを 1
+                か所にまとめておきます。</span
+              >
+            </p>
+          </div>
+          <ol class="steps">
+            <li>
+              <h3>
+                <span lang="en">A tab opens</span>
+                <span lang="ja">タブが開く</span>
+              </h3>
+              <p>
+                <span lang="en"
+                  >Whenever a tab opens or navigates, UniqueTab compares its URL with your pinned
+                  tabs.</span
+                >
+                <span lang="ja"
+                  >タブが開かれたり遷移したりするたびに、ピン留めタブの URL と照合します。</span
+                >
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span lang="en">The duplicate closes</span>
+                <span lang="ja">重複タブを閉じる</span>
+              </h3>
+              <p>
+                <span lang="en">If the URL matches a pinned tab, the new tab is closed.</span>
+                <span lang="ja">ピン留めタブと一致すれば、新しいタブを閉じます。</span>
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span lang="en">The pinned tab comes forward</span>
+                <span lang="ja">ピン留めタブを前面に</span>
+              </h3>
+              <p>
+                <span lang="en"
+                  >The matching pinned tab is focused, switching windows if needed.</span
+                >
+                <span lang="ja"
+                  >一致したピン留めタブにフォーカスします。必要ならウィンドウも切り替えます。</span
+                >
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="wrap section" aria-labelledby="match-heading">
+          <div>
+            <h2 class="section-label" id="match-heading">
+              <span lang="en">Choose what counts as the same URL</span>
+              <span lang="ja">どこまで一致すれば同じ URL か</span>
+            </h2>
+            <p class="section-intro">
+              <span lang="en"
+                >Set how much of the URL must match, separately for each feature, from the
+                popup.</span
+              >
+              <span lang="ja">ポップアップから、機能ごとに URL の一致範囲を設定できます。</span>
+            </p>
+          </div>
+          <div class="matcher">
+            <fieldset class="matcher-levels">
+              <legend>
+                <span lang="en">Compare URLs up to</span>
+                <span lang="ja">URL の比較範囲</span>
+              </legend>
+              <input type="radio" name="level" id="level-origin" />
+              <label for="level-origin">
+                <span lang="en">Origin</span>
+                <span lang="ja">オリジン</span>
+              </label>
+              <input type="radio" name="level" id="level-path" />
+              <label for="level-path">
+                <span lang="en">Path</span>
+                <span lang="ja">パス</span>
+              </label>
+              <input type="radio" name="level" id="level-query" checked />
+              <label for="level-query">
+                <span lang="en">Query string</span>
+                <span lang="ja">クエリ</span>
+              </label>
+              <input type="radio" name="level" id="level-fragment" />
+              <label for="level-fragment">
+                <span lang="en">Fragment</span>
+                <span lang="ja">フラグメント</span>
+              </label>
+            </fieldset>
+            <p class="url-display">
+              <span class="seg seg-origin">https://mail.example.com</span
+              ><span class="seg seg-path">/inbox</span><span class="seg seg-query">?label=work</span
+              ><span class="seg seg-fragment">#thread-42</span>
+            </p>
+            <div class="level-notes" aria-live="polite">
+              <p class="note-origin">
+                <span lang="en">Any page on <code>mail.example.com</code> counts as a match.</span>
+                <span lang="ja"
+                  ><code>mail.example.com</code> 上のページならすべて一致とみなします。</span
+                >
+              </p>
+              <p class="note-path">
+                <span lang="en"
+                  >Same page, any query: <code>/inbox?label=home</code> still matches.</span
+                >
+                <span lang="ja"
+                  >同じページならクエリは問いません。<code>/inbox?label=home</code>
+                  も一致します。</span
+                >
+              </p>
+              <p class="note-query">
+                <span lang="en"
+                  >The default. Only the <code>#thread-42</code> part is ignored.</span
+                >
+                <span lang="ja"
+                  >初期設定です。<code>#thread-42</code> の部分だけを無視します。</span
+                >
+              </p>
+              <p class="note-fragment">
+                <span lang="en">The whole URL must match, down to <code>#thread-42</code>.</span>
+                <span lang="ja"
+                  ><code>#thread-42</code> まで、URL 全体が一致する必要があります。</span
+                >
+              </p>
+            </div>
+            <ul class="normalize">
+              <li>
+                <span lang="en"><code>http://</code> and <code>https://</code> are the same</span>
+                <span lang="ja"><code>http://</code> と <code>https://</code> を同一視</span>
+              </li>
+              <li>
+                <span lang="en">A leading <code>www.</code> is ignored</span>
+                <span lang="ja">先頭の <code>www.</code> を無視</span>
+              </li>
+              <li>
+                <span lang="en">A trailing slash is ignored</span>
+                <span lang="ja">末尾のスラッシュを無視</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="wrap section" aria-labelledby="features-heading">
+          <div>
+            <h2 class="section-label" id="features-heading">
+              <span lang="en">Two switches, that's all</span>
+              <span lang="ja">スイッチは 2 つだけ</span>
+            </h2>
+            <p class="section-intro">
+              <span lang="en">Turn each on or off from the toolbar popup.</span>
+              <span lang="ja">ツールバーのポップアップから、それぞれオン/オフできます。</span>
+            </p>
+          </div>
+          <div>
+            <div class="features">
+              <div class="feature">
+                <div>
+                  <h3>
+                    <span lang="en">Merge into pinned tabs</span>
+                    <span lang="ja">ピン留めタブに統合</span>
+                  </h3>
+                  <p>
+                    <span lang="en"
+                      >Close tabs whose URL duplicates a pinned tab and switch to the pinned
+                      one.</span
+                    >
+                    <span lang="ja"
+                      >ピン留めタブの URL と重複するタブを閉じ、ピン留めタブに切り替えます。</span
+                    >
+                  </p>
+                </div>
+                <span class="feature-state">
+                  <span lang="en">On by default</span>
+                  <span lang="ja">初期状態でオン</span>
+                  <span class="switch on" aria-hidden="true"></span>
+                </span>
+              </div>
+              <div class="feature">
+                <div>
+                  <h3>
+                    <span lang="en">Close old duplicate tabs</span>
+                    <span lang="ja">古い重複タブを閉じる</span>
+                  </h3>
+                  <p>
+                    <span lang="en"
+                      >Close older tabs whose URL duplicates the one you just opened. Pinned tabs
+                      are never closed.</span
+                    >
+                    <span lang="ja"
+                      >開いた URL
+                      と重複する古いタブを閉じます。ピン留めタブが閉じられることはありません。</span
+                    >
+                  </p>
+                </div>
+                <span class="feature-state">
+                  <span lang="en">Off by default</span>
+                  <span lang="ja">初期状態でオフ</span>
+                  <span class="switch" aria-hidden="true"></span>
+                </span>
+              </div>
+            </div>
+            <div class="notes">
+              <div>
+                <h3>
+                  <span lang="en">Leaves system pages alone</span>
+                  <span lang="ja">システムページには触れない</span>
+                </h3>
+                <p>
+                  <span lang="en"
+                    ><code>chrome://</code>, <code>about:</code>, extension pages and the new tab
+                    page are never touched.</span
+                  >
+                  <span lang="ja"
+                    ><code>chrome://</code
+                    >、<code>about:</code>、拡張機能のページ、新しいタブページは対象外です。</span
+                  >
+                </p>
+              </div>
+              <div>
+                <h3>
+                  <span lang="en">English and Japanese</span>
+                  <span lang="ja">英語と日本語</span>
+                </h3>
+                <p>
+                  <span lang="en">Follows your browser's language, or pick one in the popup.</span>
+                  <span lang="ja"
+                    >ブラウザの言語に従います。ポップアップから切り替えることもできます。</span
+                  >
+                </p>
+              </div>
+              <div>
+                <h3>
+                  <span lang="en">Collects no data</span>
+                  <span lang="ja">データを収集しない</span>
+                </h3>
+                <p>
+                  <span lang="en">It only asks to read your tabs and to store its settings.</span>
+                  <span lang="ja">必要な権限は、タブの参照と設定の保存だけです。</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="wrap section" aria-labelledby="start-heading">
+          <div>
+            <h2 class="section-label" id="start-heading">
+              <span lang="en">Get started</span>
+              <span lang="ja">使い方</span>
+            </h2>
+          </div>
+          <ol class="steps">
+            <li>
+              <h3>
+                <span lang="en">Install UniqueTab</span>
+                <span lang="ja">UniqueTab をインストール</span>
+              </h3>
+              <p>
+                <span lang="en">Available for Chrome and Firefox.</span>
+                <span lang="ja">Chrome と Firefox で使えます。</span>
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span lang="en">Pin the tabs you want to keep unique</span>
+                <span lang="ja">重複させたくないタブをピン留め</span>
+              </h3>
+              <p>
+                <span lang="en">Right-click a tab and pin it.</span>
+                <span lang="ja">タブを右クリックしてピン留めします。</span>
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span lang="en">Browse as usual</span>
+                <span lang="ja">いつもどおりブラウズ</span>
+              </h3>
+              <p>
+                <span lang="en"
+                  >Any new tab that matches a pinned URL is merged into the pinned tab.</span
+                >
+                <span lang="ja"
+                  >ピン留め済みの URL
+                  と一致する新しいタブは、自動的にピン留めタブへ統合されます。</span
+                >
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        <footer class="wrap footer">
+          <span>UniqueTab v1.0.0</span>
+          <a href="https://github.com/shallow90125/uniquetab">github.com/shallow90125/uniquetab</a>
+        </footer>
+      </div>
+    </main>
+
+    <script>
+      const META = {
+        en: {
+          description:
+            'A browser extension for Chrome and Firefox that closes duplicates of your pinned tabs and switches you to the pinned one instead.',
+          title: 'UniqueTab — Every pinned tab, exactly once',
+        },
+        ja: {
+          description:
+            'ピン留めタブの重複を閉じて、既存のピン留めタブに切り替える Chrome / Firefox 向けブラウザ拡張機能。',
+          title: 'UniqueTab — ピン留めタブは、いつもひとつ',
+        },
+      }
+
+      const applyLanguage = (lang) => {
+        document.documentElement.lang = lang
+        document.title = META[lang].title
+        document.querySelector('meta[name="description"]').content = META[lang].description
+        for (const button of document.querySelectorAll('[data-set-lang]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.setLang === lang))
+        }
+      }
+
+      const storedLanguage = localStorage.getItem('lang')
+      const initialLanguage =
+        storedLanguage === 'en' || storedLanguage === 'ja'
+          ? storedLanguage
+          : navigator.language.toLowerCase().startsWith('ja')
+            ? 'ja'
+            : 'en'
+      applyLanguage(initialLanguage)
+
+      for (const button of document.querySelectorAll('[data-set-lang]')) {
+        button.addEventListener('click', () => {
+          localStorage.setItem('lang', button.dataset.setLang)
+          applyLanguage(button.dataset.setLang)
+        })
+      }
+    </script>
+  </body>
+</html>
