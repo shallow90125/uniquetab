@@ -94,9 +94,19 @@ function App() {
             <h1 class='brand'>{t('extName')}</h1>
             <p class='tagline'>{t('popupSubtitle')}</p>
           </div>
-          <p class='version'>
-            {formatMessage(messages() ?? {}, 'version', [browser.runtime.getManifest().version])}
-          </p>
+          <div class='meta'>
+            <p class='version'>
+              {formatMessage(messages() ?? {}, 'version', [browser.runtime.getManifest().version])}
+            </p>
+            <a
+              class='website'
+              href='https://shallow90125.github.io/uniquetab/'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              {t('website')}
+            </a>
+          </div>
         </header>
 
         <section class='feature'>

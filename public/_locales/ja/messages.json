@@ -54,5 +54,8 @@
         "content": "$1"
       }
     }
+  },
+  "website": {
+    "message": "ウェブサイト"
   }
 }
