@@ -22,16 +22,16 @@
   },
   "dependencies": {
     "neverthrow": "^8.2.0",
-    "solid-js": "^1.9.11"
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
     "@wxt-dev/module-solid": "^1.1.4",
-    "happy-dom": "^20.9.0",
-    "typescript": "^5.9.3",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "wxt": "^0.20.26"
+    "wxt": "^0.21.5"
   },
   "packageManager": "pnpm@12.30.1"
 }
