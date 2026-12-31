@@ -86,7 +86,7 @@ export function createPinnedTabCache(): PinnedTabCache {
 
 if (import.meta.vitest) {
   const { describe, expect, it, vi } = import.meta.vitest
-  const { fakeBrowser } = await import('wxt/testing')
+  const { fakeBrowser } = await import('wxt/testing/fake-browser')
 
   const makeTab = (overrides: Partial<TabSnapshot>): TabSnapshot => ({
     pinned: false,
@@ -222,7 +222,7 @@ if (import.meta.vitest) {
       const queryPromise = new Promise<never[]>((resolve) => {
         resolveQuery = resolve
       })
-      const spy = vi.spyOn(fakeBrowser.tabs, 'query').mockReturnValue(queryPromise)
+      const spy = vi.spyOn(fakeBrowser.tabs, 'query').mockImplementation(() => queryPromise)
 
       const cache = createPinnedTabCache()
       await new Promise((resolve) => setTimeout(resolve, 0))

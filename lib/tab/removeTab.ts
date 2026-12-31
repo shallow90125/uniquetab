@@ -15,7 +15,7 @@ export function removeTab(tabId: number): ResultAsync<void, TabOpError> {
 
 if (import.meta.vitest) {
   const { describe, expect, it, vi } = import.meta.vitest
-  const { fakeBrowser } = await import('wxt/testing')
+  const { fakeBrowser } = await import('wxt/testing/fake-browser')
 
   describe('removeTab', () => {
     it('calls tabs.remove and returns success', async () => {

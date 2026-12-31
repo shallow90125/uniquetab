@@ -43,7 +43,7 @@ export function registerTabListeners(target: TabEventTarget, deps: ProcessTabUrl
 
 if (import.meta.vitest) {
   const { afterEach, beforeEach, describe, expect, it, vi } = import.meta.vitest
-  const { fakeBrowser } = await import('wxt/testing')
+  const { fakeBrowser } = await import('wxt/testing/fake-browser')
   const { createPinnedTabCache } = await import('../pinned/createPinnedTabCache')
   const { createProcessingTabs } = await import('../tab/createProcessingTabs')
 

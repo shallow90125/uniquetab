@@ -33,7 +33,7 @@ export function closeOldDuplicateTabs(
 
 if (import.meta.vitest) {
   const { afterEach, beforeEach, describe, expect, it, vi } = import.meta.vitest
-  const { fakeBrowser } = await import('wxt/testing')
+  const { fakeBrowser } = await import('wxt/testing/fake-browser')
 
   const mockRemove = () => vi.spyOn(fakeBrowser.tabs, 'remove').mockResolvedValue(undefined)
 

@@ -31,7 +31,7 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "wxt": "^0.20.26"
+    "wxt": "^0.21.5"
   },
   "packageManager": "pnpm@12.30.1"
 }

@@ -21,7 +21,7 @@ export function switchToPinnedTab(
 
 if (import.meta.vitest) {
   const { describe, expect, it, vi } = import.meta.vitest
-  const { fakeBrowser } = await import('wxt/testing')
+  const { fakeBrowser } = await import('wxt/testing/fake-browser')
 
   describe('switchToPinnedTab', () => {
     it('switches to the pinned tab and removes the new tab', async () => {

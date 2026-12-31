@@ -70,7 +70,7 @@ Conventions:
 - Test names are written in English
 - No classes; prefer functions and algebraic data types
 - Use `neverthrow` for functions returning a `Result`
-- Tests use `fakeBrowser` from `wxt/testing`, which is reset before each test (`tests/setup.ts`)
+- Tests use `fakeBrowser` from `wxt/testing/fake-browser`, which is reset before each test (`tests/setup.ts`)
 
 <!--VITE PLUS START-->
 

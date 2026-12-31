@@ -18,7 +18,7 @@ export function switchToTab(tabId: number): ResultAsync<void, TabOpError> {
 
 if (import.meta.vitest) {
   const { describe, expect, it, vi } = import.meta.vitest
-  const { fakeBrowser } = await import('wxt/testing')
+  const { fakeBrowser } = await import('wxt/testing/fake-browser')
 
   describe('switchToTab', () => {
     it('activates the tab and focuses its window', async () => {
