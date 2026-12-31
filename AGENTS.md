@@ -4,9 +4,9 @@ This file provides guidance to coding agents (Claude Code, Codex, etc.) when wor
 
 ## Project Overview
 
-UniqueTab is a browser extension that prevents multiple tabs with the same URL as a pinned tab. When a duplicate opens, it closes the new tab and focuses the existing pinned tab. Optionally, it also closes older unpinned tabs whose URL duplicates the opened one. Each feature can be turned on or off independently, and each has a configurable URL match level (`origin` / `path` / `query` / `fragment`; default: `query`).
+UniqueTab is a Chrome extension that prevents multiple tabs with the same URL as a pinned tab. When a duplicate opens, it closes the new tab and focuses the existing pinned tab. Optionally, it also closes older unpinned tabs whose URL duplicates the opened one. Each feature can be turned on or off independently, and each has a configurable URL match level (`origin` / `path` / `query` / `fragment`; default: `query`).
 
-The extension is built with **WXT + SolidJS** and supports Chrome and Firefox. The original Vanilla JS implementation (v1) was removed in commit `c931764`; check the git history if you need it as a reference.
+The extension is built with **WXT + SolidJS** and is published for Chrome only. The Firefox scripts and manifest settings are kept for a possible future release, but user-facing copy should mention only Chrome. The original Vanilla JS implementation (v1) was removed in commit `c931764`; check the git history if you need it as a reference.
 
 ## Commands
 

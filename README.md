@@ -2,7 +2,7 @@
 
 English | [日本語](./README.ja.md)
 
-A browser extension that keeps your pinned tabs unique. When you open a new tab pointing to a URL you already have pinned, UniqueTab closes the duplicate and switches you to the existing pinned tab instead.
+A Chrome extension that keeps your pinned tabs unique. When you open a new tab pointing to a URL you already have pinned, UniqueTab closes the duplicate and switches you to the existing pinned tab instead.
 
 ## Why
 
@@ -24,7 +24,6 @@ Pinned tabs are usually the apps you keep open all day — mail, calendar, chat,
 - **Close old duplicate tabs (off by default).** Close older tabs whose URL duplicates the one you opened. This matches up to the query string by default, and pinned tabs are never closed.
 - **Advanced settings.** Each option has its own URL matching level in the popup.
 - **English and Japanese.** The UI follows your browser's language by default, and you can switch it from the popup.
-- **Cross-browser.** Works on Chrome and Firefox.
 
 ## Usage
 
