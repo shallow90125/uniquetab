@@ -100,7 +100,7 @@ function App() {
             </p>
             <a
               class='website'
-              href='https://shallow90125.github.io/uniquetab/'
+              href='https://shallow90125.dev/uniquetab/'
               target='_blank'
               rel='noopener noreferrer'
             >
