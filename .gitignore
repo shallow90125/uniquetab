@@ -23,3 +23,5 @@ web-ext.config.ts
 *.sln
 *.sw?
 .vitest/
+
+.env.submit
