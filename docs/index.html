@@ -239,6 +239,12 @@
         transform: translateY(-1px);
       }
 
+      .button-secondary {
+        background-color: transparent;
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--ink);
+      }
+
       .window {
         margin-top: clamp(48px, 7vw, 80px);
         border: 1px solid var(--hairline);
@@ -964,6 +970,15 @@
         <div class="hero-actions">
           <a
             class="button"
+            href="https://chromewebstore.google.com/detail/mloplhmjabnnokdablgbnjcaoioclehe"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span lang="en">Add to Chrome</span>
+            <span lang="ja">Chrome に追加</span>
+          </a>
+          <a
+            class="button button-secondary"
             href="https://github.com/shallow90125/uniquetab"
             target="_blank"
             rel="noopener noreferrer"
@@ -1326,8 +1341,23 @@
                 <span lang="ja">UniqueTab をインストール</span>
               </h3>
               <p>
-                <span lang="en">Available for Chrome.</span>
-                <span lang="ja">Chrome で使えます。</span>
+                <span lang="en"
+                  >Get it from the
+                  <a
+                    href="https://chromewebstore.google.com/detail/mloplhmjabnnokdablgbnjcaoioclehe"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Chrome Web Store</a
+                  >.</span
+                >
+                <span lang="ja"
+                  ><a
+                    href="https://chromewebstore.google.com/detail/mloplhmjabnnokdablgbnjcaoioclehe"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Chrome ウェブストア</a
+                  >から入手できます。</span
+                >
               </p>
             </li>
             <li>

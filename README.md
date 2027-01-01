@@ -4,6 +4,8 @@ English | [日本語](./README.ja.md)
 
 A Chrome extension that keeps your pinned tabs unique. When you open a new tab pointing to a URL you already have pinned, UniqueTab closes the duplicate and switches you to the existing pinned tab instead.
 
+[Get it from the Chrome Web Store](https://chromewebstore.google.com/detail/mloplhmjabnnokdablgbnjcaoioclehe)
+
 ## Why
 
 Pinned tabs are usually the apps you keep open all day — mail, calendar, chat, your dashboards. It's easy to click a link or open a bookmark and end up with a second copy of something already pinned. UniqueTab quietly prevents that, so each pinned site stays in exactly one place.
@@ -27,7 +29,7 @@ Pinned tabs are usually the apps you keep open all day — mail, calendar, chat,
 
 ## Usage
 
-1. Install the extension.
+1. Install the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/mloplhmjabnnokdablgbnjcaoioclehe).
 2. Pin the tabs you want to keep unique.
 3. That's it — open links as usual. Any new tab that matches a pinned URL is automatically merged into the existing one.
 
